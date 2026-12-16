@@ -250,9 +250,7 @@
   <header>
     <h1>CS　<span class="muted">／</span>　瞄準回放</h1>
     <div class="series">
-      <button id="dust">Dust II</button><button id="pros">NiKo × s1mple</button
-      ><button id="same">s1mple × 2</button
-      ><label><input id="trail" type="checkbox" checked />軌跡</label
+      <label><input id="trail" type="checkbox" checked />軌跡</label
       ><label><input id="zoom" type="checkbox" checked />2× 放大</label>
     </div>
   </header>
@@ -290,15 +288,11 @@
     <article>
       <div class="row">
         <b></b
-        ><select class="source grow" aria-label="來源">
-          <option value="clip">內建回放</option>
+        ><select class="source grow" aria-label="選手或畫面">
           <option value="">全部軌跡</option>
-          <option value="64">64 Hz</option>
-          <option value="128">128 Hz</option>
-          <option value="hf">CS2 · 318 份</option>
-          <option value="pilot">原先 40 份</option>
-          <option value="extra">追加 278 份</option>
-          <option value="demo">具名回放</option></select
+          <option value="clip">附畫面 · 15 段</option>
+          <option value="demo">所有具名選手</option>
+          <optgroup label="選手"></optgroup></select
         ><span class="muted count"></span>
       </div>
       <div class="filters">
@@ -312,7 +306,7 @@
           <option>同刻命中</option></select
         ><input
           type="search"
-          placeholder="選手 / tick"
+          placeholder="搜尋選手 / tick"
           aria-label="搜尋選手或 tick"
         />
       </div>
@@ -334,7 +328,6 @@
     const $ = (s) => document.querySelector(s),
       time = $("#time"),
       clips = "__CLIP_DATA__",
-      pilot = new Set("__PILOT_IDS__"),
       payload = "__TRAJECTORY_DATA__";
     const sides = [],
       num = (n) => n.toLocaleString("en-US"),
@@ -489,10 +482,21 @@
       $("#loading").remove();
       $("#total").textContent =
         num(rows.length) + " 段　·　64 / 128 Hz　·　0 ms 開火";
-      const embedded = (r) =>
-        r.id === "0312516b8d" &&
-        r.contact &&
-        clips.find((c) => c.tick === r.tick);
+      const key = (r) => [r.id, r.round, r.player, r.tick].join("/");
+      const media = new Map(clips.map((c) => [key(c), c]));
+      const embedded = (r) => media.get(key(r));
+      const names = [
+        ...new Set(
+          rows.filter((r) => r.source === "demo").map((r) => r.player),
+        ),
+      ].sort((a, b) => a.localeCompare(b, "en"));
+      const available = rows.filter(embedded);
+      rows.splice(
+        0,
+        rows.length,
+        ...available,
+        ...rows.filter((r) => !embedded(r)),
+      );
       for (let side of ["A", "B"]) {
         const el = $("template").content.firstElementChild.cloneNode(true);
         $(".pair").append(el);
@@ -508,6 +512,8 @@
           color: getComputedStyle(el).getPropertyValue("--ink").trim(),
         };
         sides.push(s);
+        for (const name of names)
+          get("optgroup").append(new Option(name, "player:" + name));
         get("b").textContent = side;
         for (let name of maps) map.add(new Option(name, name));
         let list = [],
@@ -606,11 +612,8 @@
             (r) =>
               (!v ||
                 v === r.source ||
-                v === String(r.rate) ||
                 (v === "clip" && embedded(r)) ||
-                (r.source === "hf" &&
-                  ((v === "pilot" && pilot.has(r.id)) ||
-                    (v === "extra" && !pilot.has(r.id))))) &&
+                (r.source === "demo" && v === "player:" + r.player)) &&
               (!map.value || map.value === r.map) &&
               (!angle.value || (r.distance >= 8 && r.distance <= 12)) &&
               (!hit.value || r.contact) &&
@@ -619,39 +622,20 @@
           );
           choose(Math.max(0, list.indexOf(target)));
         }
-        s.preset = (r) => {
-          map.value = angle.value = hit.value = "";
-          src.value = r.source === "demo" ? "demo" : "clip";
-          search.value = r.source === "demo" ? r.player : "";
-          filter(r);
-        };
+        filter(available.find((r) => r.tick === (side === "A" ? 3286 : 96082)));
         for (const f of [src, map, angle, hit, search])
-          f.oninput = () => filter();
+          f.oninput = () => {
+            if (f === src) {
+              search.value = "";
+              map.value = "";
+            }
+            if (f === search && search.value) src.value = "";
+            filter();
+          };
         pick.onchange = () => choose(+pick.value);
         get(".back").onclick = () => choose(index - 1);
         get(".forward").onclick = () => choose(index + 1);
       }
-      const named = (name) =>
-        rows
-          .filter((x) => x.player.toLowerCase() === name && x.contact)
-          .sort(
-            (a, b) => Math.abs(a.distance - 10) - Math.abs(b.distance - 10),
-          );
-      const niko = named("niko"),
-        simple = named("s1mple");
-      function pair(a, b) {
-        sides[0].preset(a);
-        sides[1].preset(b);
-      }
-      $("#pros").onclick = () => pair(niko[0], simple[0]);
-      $("#same").onclick = () => pair(simple[0], simple[1]);
-      $("#dust").onclick = () =>
-        pair(
-          ...[3286, 96082].map((t) =>
-            rows.find((r) => r.tick === t && embedded(r)),
-          ),
-        );
-      $("#dust").click();
       time.oninput = () => {
         pause();
         paint();

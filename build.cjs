@@ -236,30 +236,35 @@ const summary = {
 const { snapshot, uncertainty } = require("./context.cjs");
 const context = snapshot(hf);
 summary.context = context.summary;
-const pilotIds = new Set(
-  Object.values(Object.groupBy(sources, (s) => s.map)).flatMap((g) =>
-    g
-      .toSorted((a, b) => a.demo_sha256.localeCompare(b.demo_sha256))
-      .slice(0, 5)
-      .map((s) => s.id),
-  ),
+const named = Object.groupBy(
+  rows.filter((x) => x.source === "demo"),
+  (x) => x.player,
 );
-assert.equal(pilotIds.size, 40);
-function compare(group) {
-  const ids = new Set(group.map((s) => s.id));
-  const g = focus.filter((x) => ids.has(x.id));
-  const hit = context.all.filter((x) => x.hit && ids.has(x.id));
-  return {
-    recordings: group.length,
-    rounds: group.reduce((n, s) => n + s.rounds, 0),
-    ...stats(g),
-    events: hit.length,
-    within4: hit.filter((x) => x.d250 <= 4).length,
-    uncertainty: uncertainty(g, group, hit),
-  };
-}
-summary.pilot = compare(sources.filter((s) => pilotIds.has(s.id)));
-summary.additional = compare(sources.filter((s) => !pilotIds.has(s.id)));
+csv(
+  "players.csv",
+  Object.keys(named)
+    .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase(), "en"))
+    .map((player) => {
+      const g = named[player],
+        mid = g.filter(near),
+        m = stats(mid);
+      return {
+        選手: player,
+        "取樣 Hz": [...new Set(g.map((x) => x.rate))]
+          .sort((a, b) => a - b)
+          .join("/"),
+        回放數: new Set(g.map((x) => x.id)).size,
+        "4–20°": g.length,
+        "8–12°": mid.length,
+        其中同刻命中: mid.filter((x) => x.contact).length,
+        "峰速中位 °/s": m.speed?.[1],
+        "耗時中位 ms": m.ms?.[1],
+        "直線率中位 %": m.straight,
+        再次加速次數: m.again,
+        "再次加速 %": m.percent,
+      };
+    }),
+);
 summary.uncertainty = uncertainty(focus, sources, context.all);
 summary.native64 = stats(native64);
 assert.deepEqual(summary.native64, summary.hf.contact);
@@ -271,7 +276,6 @@ csv(
     return {
       id: s.id,
       map: s.map,
-      set: pilotIds.has(s.id) ? "pilot" : "additional",
       rounds: s.rounds,
       turns: g.length,
       again: g.filter((x) => x.reaccel).length,
@@ -320,13 +324,37 @@ const clips = require("./frames/camera.json").map(({ tick, track }) => {
     return "data:image/jpeg;base64," + img.toString("base64");
   });
   assert(row.ms <= 500 && row.rate === 64);
-  return { tick, track, frames };
+  return {
+    id: row.id,
+    round: row.round,
+    player: row.player,
+    tick,
+    track,
+    frames,
+  };
 });
+for (const c of JSON.parse(
+  z.gunzipSync(fs.readFileSync("frames/extra.json.gz")),
+)) {
+  const r = rows.find(
+    (x) =>
+      x.id === c.id &&
+      x.player === c.player &&
+      x.round === c.round &&
+      x.tick === c.tick,
+  );
+  assert(
+    r &&
+      c.frames.length === c.track.length &&
+      c.track[0][0] <= r.tick - r.ms * 0.064 &&
+      c.track.at(-1)[0] >= r.tick - 1,
+  );
+  clips.push(c);
+}
 out(
   "index.html",
   fs
     .readFileSync("viewer.html", "utf8")
-    .replace('"__PILOT_IDS__"', () => JSON.stringify([...pilotIds]))
     .replace('"__CLIP_DATA__"', () => JSON.stringify(clips))
     .replace('"__TRAJECTORY_DATA__"', () =>
       JSON.stringify(

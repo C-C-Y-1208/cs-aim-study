@@ -7,6 +7,7 @@ process.chdir(__dirname);
 const outputs = [
   "summary.json",
   "segments.csv",
+  "players.csv",
   "recordings.csv",
   "native64.csv",
   "orientation.csv",
@@ -31,31 +32,18 @@ assert.deepEqual(
 );
 assert.equal(s.context.contact.d250.within4, 21514);
 assert.equal(require("./data/sources.json").length, 318);
-assert.equal(s.pilot.recordings, 40);
-assert.equal(s.additional.recordings, 278);
-assert.equal(s.pilot.n + s.additional.n, s.hf.contact.n);
-assert.equal(s.pilot.again + s.additional.again, s.hf.contact.again);
-assert.equal(
-  s.pilot.events + s.additional.events,
-  s.context.contact.d250.count,
-);
-assert.equal(
-  s.pilot.within4 + s.additional.within4,
-  s.context.contact.d250.within4,
-);
 assert.equal(s.flow[2], s.context.all.d250.count);
+const players = fs
+  .readFileSync("players.csv", "utf8")
+  .trim()
+  .split("\n")
+  .slice(1)
+  .map((line) => line.split(","));
 assert.deepEqual(
-  s.pilot.uncertainty.slice(0, 3).map((x) => [x.low, x.high]),
-  [
-    [110.18, 122.39],
-    [156.25, 218.75],
-    [14.52, 22.01],
-  ],
+  [3, 4, 5].map((i) => players.reduce((n, p) => n + Number(p[i]), 0)),
+  [1198, 342, 61],
 );
-assert.deepEqual(
-  [s.pilot.rounds, s.pilot.n, s.pilot.again, s.pilot.events, s.pilot.within4],
-  [862, 317, 58, 4200, 2841],
-);
+assert.equal(players.length,38);
 assert.equal(s.sampling.original, 135);
 assert.equal(
   Object.values(s.hf.maps).reduce((n, x) => n + x.n, 0),
@@ -84,7 +72,13 @@ for (const rate of [64, 128]) {
 }
 const src = fs.readFileSync("index.html", "utf8");
 assert(!src.includes("__TRAJECTORY_DATA__") && !src.includes("__CLIP_DATA__"));
-assert.equal(src.split("data:image/jpeg;base64,").length - 1, 102);
+assert.equal(
+  src.split("data:image/jpeg;base64,").length - 1,
+  102 +
+    JSON.parse(
+      require("zlib").gunzipSync(fs.readFileSync("frames/extra.json.gz")),
+    ).reduce((n, c) => n + c.frames.length, 0),
+);
 for (const [name, n] of [
   ["segments", s.hf.all.n + s.demo.all.n],
   ["orientation", s.flow[2]],

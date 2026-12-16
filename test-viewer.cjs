@@ -38,7 +38,8 @@ const assert = require("node:assert/strict");
     }
     await page.setViewportSize({ width: 1240, height: 860 });
     const first = page.locator("article").first();
-    for (let j = 0; j < 6; j++) {
+    await first.locator(".source").selectOption("clip");
+    for (let j = 0; j < 15; j++) {
       await first.locator(".pick").selectOption(String(j));
       await ready();
     }
@@ -47,27 +48,30 @@ const assert = require("node:assert/strict");
     await page.click("#next");
     await page.click("#zoom");
     await page.click("#trail");
-    await page.click("#pros");
+    await first.locator(".source").selectOption("player:s1mple");
+    assert.match(await first.locator(".count").innerText(), /1 \/ 51$/);
     assert.equal(await page.getAttribute("#time", "step"), "7.8125");
-    await page.click("#same");
+
     await page.click("#play");
     await page.waitForFunction(
       () => document.querySelector("#play").textContent === "重播",
     );
-    await page.click("#dust");
+    await first.locator(".source").selectOption("clip");
     await ready();
     await first.locator(".source").selectOption("");
     assert.match(await first.locator(".count").innerText(), /39,302/);
     await first.locator("input").fill("0312516b8d");
-    await first.locator("input").fill("P2 4883 0312516b8d");
+    await first.locator("input").fill("P8 8277 0312516b8d");
     assert.match(await first.locator(".count").innerText(), /1 \/ 1/);
+    await ready();
+    await first.locator("input").fill("P5 2930 0312516b8d");
     if (process.env.STUDY_URL) {
       await first.locator(".stage button").click();
       await ready();
-    }
+    } else assert.match(await first.locator(".stage div").innerText(),/serve.py/);
     assert.deepEqual(errors, []);
     console.log(
-      "OK: A/B viewer, six POVs, timeline, filtering, mobile",
+      "OK: A/B viewer, 15 POVs, timeline, filtering, mobile",
       process.env.STUDY_URL || "offline",
     );
   } finally {
