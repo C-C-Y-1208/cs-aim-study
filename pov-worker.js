@@ -15,14 +15,23 @@ async function openCache() {
   q.onupgradeneeded = () => q.result.createObjectStore("files");
   return request(q);
 }
-async function load(path, range) {
-  const url = base + path + (range ? "?offset=" + range[0] : "");
+async function load(path, range, size) {
+  const url = size
+    ? "https://huggingface.co/datasets/blanchon/opencs2_dataset/resolve/8d7deddcd30c081fb197b75f58b4a0fba1117b9d/" +
+      path
+    : base + path + (range ? "?offset=" + range[0] : "");
   const cache = await openCache().catch(() => null);
   const store = () =>
     cache.transaction("files", "readonly").objectStore("files");
   try {
     const saved = cache && (await request(store().get(url)));
-    if (saved && (!range || saved.byteLength === range[1])) return saved;
+    if (
+      saved &&
+      (size
+        ? saved.byteLength === size
+        : !range || saved.byteLength === range[1])
+    )
+      return saved;
     const headers = range
       ? { Range: "bytes=" + range[0] + "-" + (range[0] + range[1] - 1) }
       : {};
@@ -38,8 +47,8 @@ async function load(path, range) {
     }
     const data = await res.arrayBuffer();
     if (
-      range
-        ? data.byteLength !== range[1] ||
+      range || size
+        ? data.byteLength !== (size || range[1]) ||
           new DataView(data).getUint32(4) !== 0x66747970
         : new DataView(data).getUint32(0) !== 0x50415231
     )
@@ -52,6 +61,7 @@ async function load(path, range) {
         for (const key of keys
           .filter(
             (k) =>
+              k.endsWith(".mp4") === !!size &&
               k.includes("/shards/") === !!range &&
               k.includes("/cameras.") === url.includes("/cameras."),
           )
@@ -133,6 +143,12 @@ async function getTrack(r, key, part) {
 }
 self.onmessage = async ({ data: r }) => {
   try {
+    if (r.source === "pov") {
+      status("下載 " + r.player + " · " + Math.ceil(r.bytes / 1e6) + " MB");
+      const video = await load(r.file, null, r.bytes);
+      postMessage({ video, track: r.track }, [video]);
+      return;
+    }
     const part = "map=de_" + r.map + "/match=" + r.id + "/";
     const key =
       "match_" +

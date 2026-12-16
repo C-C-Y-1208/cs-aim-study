@@ -351,6 +351,36 @@ for (const c of JSON.parse(
   );
   clips.push(c);
 }
+const videoRows = require("./open-pov.cjs").rows();
+const videos = JSON.parse(
+  z.gunzipSync(fs.readFileSync("frames/players.json.gz")),
+);
+for (const r of videoRows) {
+  const found = videos.find((c) => c.id === r.id && c.tick === r.tick);
+  if (found) {
+    assert.equal(found.frames.length, r.track.length);
+    clips.push({ ...found, track: r.track, round: r.round, player: r.player });
+  }
+}
+assert.equal(videos.length, 16);
+csv(
+  "videos.csv",
+  videoRows.map(({ id, player, match, map, round, tick, ms, file }) => ({
+    player,
+    match,
+    map,
+    round,
+    tick,
+    ms,
+    media_id: id,
+    embedded: videos.some((c) => c.id === id && c.tick === tick),
+    url:
+      "https://huggingface.co/datasets/blanchon/opencs2_dataset/resolve/" +
+      require("./open-pov.cjs").rev +
+      "/" +
+      file,
+  })),
+);
 out(
   "index.html",
   fs
@@ -365,7 +395,10 @@ out(
       JSON.stringify(
         z
           .gzipSync(
-            JSON.stringify(rows.map(({ lo, hi, early, coarse, ...r }) => r)),
+            JSON.stringify([
+              ...videoRows,
+              ...rows.map(({ lo, hi, early, coarse, ...r }) => r),
+            ]),
           )
           .toString("base64"),
       ),

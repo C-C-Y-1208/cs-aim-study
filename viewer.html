@@ -4,7 +4,7 @@
     name="viewport"
     content="width=device-width, initial-scale=1"
   />
-  <title>CS ／ 瞄準軌跡</title>
+  <title>CS ／ 瞄準回放</title>
   <style>
     * {
       box-sizing: border-box;
@@ -248,7 +248,7 @@
     }
   </style>
   <header>
-    <h1>CS　<span class="muted">／</span>　瞄準軌跡</h1>
+    <h1>CS　<span class="muted">／</span>　瞄準回放</h1>
     <div class="series">
       <label><input id="trail" type="checkbox" checked />軌跡</label
       ><label><input id="zoom" type="checkbox" checked />2× 放大</label>
@@ -278,7 +278,9 @@
   <footer>
     <span id="total"></span
     ><span
-      >CS2 畫面 32 fps　·　<a
+      ><a href="https://huggingface.co/datasets/blanchon/opencs2_dataset"
+        >OpenCS2 · blanchon · CC BY 4.0</a
+      >　·　CS2 畫面 32 fps　·　<a
         href="https://huggingface.co/datasets/ArnieRamesh/CounterStrike-Dataset"
         >CounterStrike-Dataset</a
       >　·　Anirudhh Ramesh　·　CC BY-NC 4.0　·　Valve</span
@@ -289,11 +291,16 @@
       <div class="row">
         <b></b
         ><select class="source grow" aria-label="選手或畫面">
+          <option value="pov">具名選手影片</option>
+          <optgroup class="videoNames" label="第一人稱影片"></optgroup>
           <option value="">全部軌跡</option>
           <option value="hf">匿名 CS2 · 線上取畫面</option>
-          <option value="clip">內嵌畫格 · 15 段</option>
+          <option value="clip">離線片段 · 31 段</option>
           <option value="demo">具名選手 · 僅軌跡</option>
-          <optgroup label="具名選手 · 僅軌跡"></optgroup></select
+          <optgroup
+            class="legacyNames"
+            label="原研究 · 歷史軌跡"
+          ></optgroup></select
         ><span class="muted count"></span>
       </div>
       <div class="filters">
@@ -574,8 +581,7 @@
       const rows = await new Response(stream).json(),
         maps = [...new Set(rows.map((r) => r.map))].sort();
       $("#loading").remove();
-      $("#total").textContent =
-        num(rows.length) + " 段　·　64 / 128 Hz　·　0 ms 開火";
+      $("#total").textContent = "64 / 128 Hz　·　0 ms 為事件時刻";
       const key = (r) => [r.id, r.round, r.player, r.tick].join("/");
       const media = new Map(clips.map((c) => [key(c), c]));
       const embedded = (r) => media.get(key(r));
@@ -608,9 +614,13 @@
         };
         sides.push(s);
         for (const name of names)
-          get("optgroup").append(
+          get(".legacyNames").append(
             new Option(name + " · 僅軌跡", "player:" + name),
           );
+        for (const name of new Set(
+          rows.filter((r) => r.source === "pov").map((r) => r.player),
+        ))
+          get(".videoNames").append(new Option(name, "video:" + name));
         get("b").textContent = side;
         for (let name of maps) map.add(new Option(name, name));
         let list = [],
@@ -641,21 +651,27 @@
             const x = list[j];
             pick.add(
               new Option(
-                [x.player, x.map, x.tick, x.distance.toFixed(1) + "°"].join(
-                  " · ",
-                ),
+                [
+                  x.player,
+                  ...(x.match ? [x.match, "R" + x.round] : []),
+                  x.map,
+                  x.tick,
+                  x.distance.toFixed(1) + "°",
+                ].join(" · "),
                 j,
               ),
             );
           }
           pick.value = index;
           pick.title =
-            r.id + " " + (r.source === "hf" ? "R" + (r.round + 1) : "");
+            r.id +
+            " " +
+            (r.source === "hf" ? "R" + (r.round + 1) : r.match || "");
           get(".data").textContent = [
             r.rate + " Hz",
             round(r.ms) + " ms",
             "峰速 " + Math.round(r.vmax) + "°/s",
-            r.contact ? "同刻命中" : "",
+            r.source === "pov" ? "輸入時刻" : r.contact ? "同刻命中" : "",
             r.reaccel ? "再次加速" : "",
           ]
             .filter(Boolean)
@@ -724,6 +740,7 @@
               (!v ||
                 v === r.source ||
                 (v === "clip" && embedded(r)) ||
+                (r.source === "pov" && v === "video:" + r.player) ||
                 (r.source === "demo" && v === "player:" + r.player)) &&
               (!map.value || map.value === r.map) &&
               (!angle.value || (r.distance >= 8 && r.distance <= 12)) &&
@@ -733,10 +750,12 @@
           );
           choose(Math.max(0, list.indexOf(target)));
         }
-        filter(available.find((r) => r.tick === (side === "A" ? 3286 : 96082)));
+        src.value = "video:" + (side === "A" ? "s1mple" : "NiKo");
+        filter();
         for (const f of [src, map, angle, hit, search])
           f.oninput = () => {
             if (f === src) {
+              angle.value = hit.value = "";
               search.value = "";
               map.value = "";
             }

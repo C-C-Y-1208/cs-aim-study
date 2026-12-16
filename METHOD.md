@@ -61,11 +61,19 @@
 
 [判定器](OneFlick.mts) 以約 24 ms 的速度變化、折返、停留和再次加速辨認第一次落點。動作持續到點擊時，點擊位置就是落點。以目標當時的水平和垂直半徑檢查是否在內。[對照程式](control.cjs) 保留起點、終點和目標，在每個頻率把取樣起始時間均分為八種偏移，每次取最近的前一筆視角。報告列八次最低和最高比例。這是同一組動作的敏感度實驗，無法直接換算職業選手的數值。
 
-## 影像
+## 具名影片
+
+[OpenCS2](https://huggingface.co/datasets/blanchon/opencs2_dataset) 提供各玩家每回合的 MP4、32 fps 畫面和 64 Hz 視角。[同源 Demo 資料](https://huggingface.co/datasets/blanchon/cs2_dataset_demo) 提供選手姓名。按場次、地圖、回合、tick、事件類型及爆頭標記比對，保留唯一配對。玩家編號在同圖至少出現三次且姓名一致才採用。
+
+每人取最多 14 個有事件的回合，優先選事件較多者。以滑鼠主鍵按下為零點，排除投擲、近戰和放置物件，沿用 4–20° 分析。556 段來自 180 個玩家回合，僅供觀看。原研究的分母和選手統計各自保留。
+
+按影片起始 tick 換算畫格，以視角資料和預設視野近似投影。畫面可能受鏡頭晃動、縮放與渲染延遲影響。來源為 blanchon，依 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 節錄、縮放及疊圖。完整連結見 [videos.csv](videos.csv)。
+
+## 匿名 CS2 影像
 
 15 段離線畫面來自 Dust II 回放 0312516b8d，含 6 段同刻命中示例與 9 段其他轉向。畫面是資料集重現的 CS2 視角。青線與橙線是兩段 64 Hz 視角，黃點為起點，白點為當前朝向。用相機矩陣投影到當前或之前最近的 32 fps 畫格。若渲染鏡頭與同刻視角相差超過 10°，且上一畫格與其同刻視角相差在 10° 內，改用上一畫格並標示時間差。數值仍依原始視角計算。視角和渲染鏡頭可能略有偏差，投影只處理旋轉，近處物體會有視差。兩邊以開火時間對齊，速度圖共用刻度。
 
-離線版內嵌 185 張 JPEG。線上讀取測試使用場次 `0312516b8d`、回合索引 0、P5、tick 2930，從 Hugging Face 取得單回合 MP4，再依 frame_idx 解碼。此項測試僅驗證該片段。38 名具名選手的 1,198 段資料均來自另一批 Demo，僅提供軌跡。
+匿名範例內嵌 185 張 JPEG。線上讀取測試使用場次 `0312516b8d`、回合索引 0、P5、tick 2930，從 Hugging Face 取得單回合 MP4，再依 frame_idx 解碼。此項測試僅驗證該片段。38 名具名選手的 1,198 段資料均來自另一批 Demo，僅提供軌跡。
 
 瀏覽器允許本機儲存時，索引、相機表與影片會暫存至 IndexedDB。快取會輪替，清除瀏覽器資料後可重新下載。
 
@@ -78,11 +86,11 @@ node build.cjs
 node verify.cjs
 ```
 
-只要驗證已下載的快照，直接執行第二行。它會先記錄輸出的雜湊，重建後比對，並檢查樣本數、時間斷點與角度跨界。瀏覽器直接開啟 index.html。選用的介面測試使用 playwright-core 1.56.1，設定 BROWSER 為 Chromium 系瀏覽器的完整路徑後執行 node test-viewer.cjs。連線測試用 node test-stream.cjs 驗證直接下載與離線重播。網頁已內嵌解析器，修改 pov-worker.js 後可用 `npm ci`、`node bundle.cjs`、`node build.cjs` 重新打包。
+只要驗證已下載的快照，直接執行第二行。它會先記錄輸出的雜湊，重建後比對，並檢查樣本數、時間斷點與角度跨界。瀏覽器直接開啟 index.html。選用的介面測試使用 playwright-core 1.56.1，設定 BROWSER 為 Chromium 系瀏覽器的完整路徑後執行 node test-viewer.cjs。連線測試用 node test-named.cjs 和 node test-stream.cjs 驗證直接下載與離線重播。網頁已內嵌解析器，修改 pov-worker.js 後可用 `npm ci`、`node bundle.cjs`、`node build.cjs` 重新打包。
 
 ### 重新取得上游資料
 
-若要從 64 Hz 原表重新抽取，使用 Python 3.10 或以上、FFmpeg 及網絡連線，依序執行。兩個畫格擷取程式會用到 FFmpeg。
+若要從 64 Hz 原表重新抽取，使用 Python 3.10 或以上、FFmpeg 及網絡連線，依序執行。各畫格擷取程式會用到 FFmpeg。
 
 ```sh
 python -m pip install -r requirements.txt
@@ -90,6 +98,8 @@ python download.py
 python extract.py
 python frames.py
 python extra_frames.py
+python open_pov.py
+python open_frames.py
 node build.cjs
 ```
 

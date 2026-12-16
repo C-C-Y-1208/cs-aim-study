@@ -7,6 +7,7 @@ process.chdir(__dirname);
 const outputs = [
   "summary.json",
   "segments.csv",
+  "videos.csv",
   "players.csv",
   "recordings.csv",
   "native64.csv",
@@ -80,10 +81,14 @@ assert.equal(
   src.split("data:image/jpeg;base64,").length - 1,
   102 +
     JSON.parse(
+      require("zlib").gunzipSync(fs.readFileSync("frames/players.json.gz")),
+    ).reduce((n, c) => n + c.frames.length, 0) +
+    JSON.parse(
       require("zlib").gunzipSync(fs.readFileSync("frames/extra.json.gz")),
     ).reduce((n, c) => n + c.frames.length, 0),
 );
 for (const [name, n] of [
+  ["videos", 556],
   ["segments", s.hf.all.n + s.demo.all.n],
   ["orientation", s.flow[2]],
   ["native64", s.native64.n],

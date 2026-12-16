@@ -2,13 +2,15 @@
 
 [選手統計數據](players.csv)　·　[下載軌跡比較工具](https://github.com/C-C-Y-1208/cs-aim-study/raw/refs/heads/main/index.html)　·　[研究方法](METHOD.md)　·　[逐段數據](segments.csv)　·　[原始資料](data/)　·　[重算](METHOD.md#重算)
 
-![Dust II 雙視角同步回放與速度曲線](preview.png)
+![s1mple 和 NiKo 的第一人稱影片及速度曲線](preview.png)
 
-下載 `index.html`，雙擊開啟即可比較 **39,302 段**軌跡。左右各選一段，拖動時間軸同步看。
+下載 `index.html`，雙擊開啟。預設是 **s1mple 和 NiKo**，左右各選一段，拖動時間軸同步看。
+
+[具名影片清單](videos.csv)有 16 名選手、556 段動作，每人各一段可離線播放。其餘按需讀取 [OpenCS2](https://huggingface.co/datasets/blanchon/opencs2_dataset) 的單回合影片。
 
 ## 選手統計
 
-38 名具名選手共 1,198 段，僅提供[統計數據](players.csv)與視角軌跡。
+[選手統計](players.csv)取自 38 名選手的 1,198 段歷史 Demo。上方影片來自另外的比賽，統計沿用原樣本。
 
 以 **s1mple** 為例，兩份 128 Hz 回放共收錄 51 段轉向。當中 12 段轉了 8–12°，峰速中位數 **147.3°/秒**，耗時中位數 **226.6 ms**，3 段出現再次加速。
 
@@ -67,4 +69,4 @@
 
 ---
 
-匿名樣本與畫格取自 Anirudhh Ramesh 的 [CounterStrike-Dataset](https://huggingface.co/datasets/ArnieRamesh/CounterStrike-Dataset)，使用 1K 子集，按 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) 節錄、換算和疊圖。遊戲素材權利屬 Valve。完整來源和限制見[研究方法](METHOD.md)。
+具名影片與視角取自 blanchon 的 [OpenCS2](https://huggingface.co/datasets/blanchon/opencs2_dataset)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)），經節錄和軌跡疊圖。匿名樣本與畫格取自 Anirudhh Ramesh 的 [CounterStrike-Dataset](https://huggingface.co/datasets/ArnieRamesh/CounterStrike-Dataset)，使用 1K 子集，按 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) 節錄、換算和疊圖。遊戲素材權利屬 Valve。完整來源和限制見[研究方法](METHOD.md)。
