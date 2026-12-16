@@ -23,7 +23,7 @@ const { chromium } = require("playwright-core"),
           document
             .querySelector("article .pick")
             ?.selectedOptions[0]?.textContent.includes("2930") &&
-          (sides[0].media ||
+          ((sides[0].media && !animation) ||
             document.querySelector(".stage div").textContent.includes("重試")),
         null,
         { timeout: 175000 },

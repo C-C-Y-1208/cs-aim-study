@@ -79,7 +79,7 @@ const assert = require("node:assert/strict");
     assert.match(await first.locator(".count").innerText(), /1 \/ 1/);
     await ready();
     await first.locator("input").fill("P5 2930 0312516b8d");
-    await first.locator(".stage button").waitFor();
+    assert.match(await first.locator(".stage div").innerText(), /正在/);
     await first.locator(".source").selectOption("player:NiKo");
     assert.match(await first.locator(".stage div").innerText(), /Demo/);
     assert.deepEqual(errors, []);

@@ -15,7 +15,36 @@ async function openCache() {
   q.onupgradeneeded = () => q.result.createObjectStore("files");
   return request(q);
 }
-async function load(path, range, size) {
+
+async function receive(res, text, total) {
+  const reader = res.body.getReader();
+  const buffer = total ? new Uint8Array(total) : null,
+    chunks = [];
+  let loaded = 0,
+    last = performance.now();
+  const samples = [[last, 0]];
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (!done) {
+      if (buffer) buffer.set(value, loaded);
+      else chunks.push(value);
+      loaded += value.byteLength;
+    }
+    const now = performance.now();
+    if (done || now - last >= 125) {
+      while (samples.length > 1 && samples[1][0] < now - 1200) samples.shift();
+      const [start, bytes] = samples[0];
+      const speed = ((loaded - bytes) * 1000) / Math.max(1, now - start);
+      postMessage({ text, loaded, total, speed });
+      samples.push([now, loaded]);
+      last = now;
+    }
+    if (done) break;
+  }
+  if (buffer && total !== loaded) throw Error("incomplete response");
+  return buffer ? buffer.buffer : new Blob(chunks).arrayBuffer();
+}
+async function load(path, range, size, player) {
   const url = size
     ? "https://huggingface.co/datasets/blanchon/opencs2_dataset/resolve/8d7deddcd30c081fb197b75f58b4a0fba1117b9d/" +
       path
@@ -32,6 +61,13 @@ async function load(path, range, size) {
         : !range || saved.byteLength === range[1])
     )
       return saved;
+    const text = player
+      ? "正在下載 " + player + " 的回放…"
+      : path.endsWith("cameras.parquet")
+        ? "正在下載相機資料…"
+        : "正在下載回放索引…";
+    const expected = size || range?.[1] || 0;
+    postMessage({ text, loaded: 0, total: expected, speed: 0 });
     const headers = range
       ? { Range: "bytes=" + range[0] + "-" + (range[0] + range[1] - 1) }
       : {};
@@ -45,7 +81,12 @@ async function load(path, range, size) {
       await res.body?.cancel();
       throw Error("HTTP " + res.status);
     }
-    const data = await res.arrayBuffer();
+    const total =
+      expected ||
+      (res.headers.get("Content-Encoding")
+        ? 0
+        : Number(res.headers.get("Content-Length")));
+    const data = await receive(res, text, total);
     if (
       range || size
         ? data.byteLength !== (size || range[1]) ||
@@ -144,8 +185,8 @@ async function getTrack(r, key, part) {
 self.onmessage = async ({ data: r }) => {
   try {
     if (r.source === "pov") {
-      status("下載 " + r.player + " · " + Math.ceil(r.bytes / 1e6) + " MB");
-      const video = await load(r.file, null, r.bytes);
+      status("正在讀取快取…");
+      const video = await load(r.file, null, r.bytes, r.player);
       postMessage({ video, track: r.track }, [video]);
       return;
     }
@@ -167,8 +208,13 @@ self.onmessage = async ({ data: r }) => {
     status("讀取相機資料…");
     const track = await getTrack(r, key, part);
     const size = Number(info.byte_length);
-    status("下載回合影片 · " + Math.ceil(size / 1e6) + " MB");
-    const video = await load(info.shard_path, [Number(info.byte_offset), size]);
+    status("正在讀取影片快取…");
+    const video = await load(
+      info.shard_path,
+      [Number(info.byte_offset), size],
+      null,
+      r.player,
+    );
     postMessage({ video, track }, [video]);
   } catch (e) {
     postMessage({ error: e.message });

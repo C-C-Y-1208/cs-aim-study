@@ -246,6 +246,61 @@
         max-width: 94%;
       }
     }
+
+    .stage div:has(progress) {
+      top: auto;
+      bottom: 10px;
+      left: 10px;
+      width: min(330px, calc(100% - 20px));
+      box-sizing: border-box;
+      padding: 11px 14px;
+      background: #061218f5;
+      border: 1px solid #314653;
+      border-radius: 10px;
+      pointer-events: none;
+    }
+    .stage progress {
+      display: block;
+      width: 100%;
+      height: 5px;
+      border: 0;
+      accent-color: var(--ink);
+      margin: 9px 0 7px;
+    }
+    .stage progress::-webkit-progress-bar {
+      background: #314653;
+      border-radius: 6px;
+    }
+    .stage progress::-webkit-progress-value {
+      background: var(--ink);
+      border-radius: 6px;
+    }
+    .stage .amount {
+      float: right;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .stage .transfer {
+      display: block;
+      font-size: 12px;
+      color: #c7d9de;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 600px) {
+      .stage div:has(progress) {
+        left: 4px;
+        bottom: 4px;
+        padding: 6px;
+        width: calc(100% - 8px);
+        max-width: 100%;
+      }
+      .stage .transfer {
+        font-size: 10px;
+      }
+      .stage progress {
+        margin: 5px 0;
+      }
+    }
   </style>
   <header>
     <h1>CS　<span class="muted">／</span>　瞄準回放</h1>
@@ -325,7 +380,7 @@
       </div>
       <div class="stage">
         <canvas width="1280" height="720"></canvas>
-        <div></div>
+        <div role="status"></div>
       </div>
       <div class="row">
         <span class="read"></span><span class="muted data"></span>
@@ -516,7 +571,7 @@
         });
         worker.onerror = (e) => done(reject, new Error(e.message));
         worker.onmessage = ({ data }) => {
-          if (data.text) progress(data.text);
+          if (data.text) progress(data);
           else if (data.error) done(reject, new Error(data.error));
           else done(resolve, data);
         };
@@ -572,7 +627,55 @@
         URL.revokeObjectURL(url);
       }
     }
+
+    function report(tag, { text, loaded, total, speed }) {
+      if (loaded === undefined) {
+        tag.textContent = text;
+        return;
+      }
+      let meter = tag.querySelector("progress");
+      if (!meter) {
+        const percent = document.createElement("span"),
+          title = document.createElement("span"),
+          detail = document.createElement("span");
+        percent.className = "amount";
+        detail.className = "transfer";
+        meter = document.createElement("progress");
+        tag.replaceChildren(percent, title, meter, detail);
+      }
+      meter.previousSibling.textContent = text;
+      meter.setAttribute("aria-label", text);
+      if (total) {
+        meter.max = total;
+        meter.value = loaded;
+      } else meter.removeAttribute("value");
+      tag.firstChild.textContent = total
+        ? Math.floor((loaded / total) * 100) + "%"
+        : "";
+      const mb = (n) => (n / 1e6).toFixed(1);
+      meter.nextSibling.textContent =
+        mb(loaded) +
+        (total ? " / " + mb(total) : "") +
+        " MB" +
+        (speed > 0
+          ? " · " +
+            (speed < 1e5
+              ? Math.round(speed / 1000) + " KB/s"
+              : mb(speed) + " MB/s")
+          : "");
+    }
     async function init() {
+      let automatic = false;
+      function playWhenReady() {
+        if (
+          automatic &&
+          sides.every((s) => !s.r || s.r.source === "demo" || s.media)
+        ) {
+          automatic = false;
+          if (!animation) $("#play").click();
+        }
+      }
+
       const stream = new Blob([
         Uint8Array.from(atob(payload), (v) => v.charCodeAt(0)),
       ])
@@ -626,6 +729,7 @@
         let list = [],
           index = 0;
         function choose(n) {
+          automatic = false;
           s.cancel?.abort();
           clearTimeout(s.delay);
           index = (n + list.length) % list.length || 0;
@@ -679,21 +783,22 @@
           reset();
           async function show(clip) {
             if (s.r !== r) return;
-            tag.textContent = "載入中…";
+            tag.textContent = "正在載入回放…";
             try {
               if (!clip) {
                 s.cancel?.abort();
                 const { signal } = (s.cancel = new AbortController());
                 const data = await fetchPOV(r, signal, (text) => {
-                  if (!signal.aborted) tag.textContent = text;
+                  if (!signal.aborted) report(tag, text);
                 });
                 signal.throwIfAborted();
-                tag.textContent = "解碼畫格…";
+                tag.textContent = "正在解碼影片…";
                 const media = await decode(data, signal);
                 signal.throwIfAborted();
                 s.media = media;
                 tag.textContent = "";
                 paint();
+                playWhenReady();
                 return;
               }
               const images = await Promise.all(
@@ -708,6 +813,7 @@
                 s.media = { track: clip.track, images };
                 tag.textContent = "";
                 paint();
+                playWhenReady();
               }
             } catch (error) {
               if (error.name === "AbortError") return;
@@ -719,6 +825,7 @@
             const b = document.createElement("button");
             b.textContent = label;
             b.onclick = () => {
+              automatic = true;
               clearTimeout(s.delay);
               show();
             };
@@ -728,7 +835,8 @@
           if (clip) show(clip);
           else if (r.source === "demo") tag.textContent = "歷史 Demo · 僅軌跡";
           else {
-            button("載入 CS2 畫面");
+            automatic = true;
+            tag.textContent = "正在準備回放…";
             s.delay = setTimeout(() => show(), 700);
           }
         }
@@ -767,6 +875,7 @@
         get(".forward").onclick = () => choose(index + 1);
       }
       time.oninput = () => {
+        automatic = false;
         pause();
         paint();
       };
@@ -779,6 +888,7 @@
         time.oninput();
       };
       $("#play").onclick = () => {
+        automatic = false;
         if (animation) return pause();
         const start = performance.now(),
           from = +time.value || -span,
