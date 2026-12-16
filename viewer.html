@@ -4,7 +4,7 @@
     name="viewport"
     content="width=device-width, initial-scale=1"
   />
-  <title>CS ／ 瞄準回放</title>
+  <title>CS ／ 瞄準軌跡</title>
   <style>
     * {
       box-sizing: border-box;
@@ -248,7 +248,7 @@
     }
   </style>
   <header>
-    <h1>CS　<span class="muted">／</span>　瞄準回放</h1>
+    <h1>CS　<span class="muted">／</span>　瞄準軌跡</h1>
     <div class="series">
       <label><input id="trail" type="checkbox" checked />軌跡</label
       ><label><input id="zoom" type="checkbox" checked />2× 放大</label>
@@ -290,9 +290,10 @@
         <b></b
         ><select class="source grow" aria-label="選手或畫面">
           <option value="">全部軌跡</option>
-          <option value="clip">附畫面 · 15 段</option>
-          <option value="demo">所有具名選手</option>
-          <optgroup label="選手"></optgroup></select
+          <option value="hf">匿名 CS2 · 線上取畫面</option>
+          <option value="clip">內嵌畫格 · 15 段</option>
+          <option value="demo">具名選手 · 僅軌跡</option>
+          <optgroup label="具名選手 · 僅軌跡"></optgroup></select
         ><span class="muted count"></span>
       </div>
       <div class="filters">
@@ -607,7 +608,9 @@
         };
         sides.push(s);
         for (const name of names)
-          get("optgroup").append(new Option(name, "player:" + name));
+          get("optgroup").append(
+            new Option(name + " · 僅軌跡", "player:" + name),
+          );
         get("b").textContent = side;
         for (let name of maps) map.add(new Option(name, name));
         let list = [],
@@ -707,8 +710,7 @@
           }
           const clip = embedded(r);
           if (clip) show(clip);
-          else if (r.source === "demo")
-            tag.textContent = "歷史 Demo · 僅視角資料";
+          else if (r.source === "demo") tag.textContent = "歷史 Demo · 僅軌跡";
           else {
             button("載入 CS2 畫面");
             s.delay = setTimeout(() => show(), 700);

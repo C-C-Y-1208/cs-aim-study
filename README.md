@@ -1,16 +1,14 @@
 # CS 職業賽的瞄準速度與預瞄
 
-[選手統計數據](players.csv)　·　[下載互動回放](https://github.com/C-C-Y-1208/cs-aim-study/raw/refs/heads/main/index.html)　·　[研究方法](METHOD.md)　·　[逐段數據](segments.csv)　·　[原始資料](data/)　·　[重算](METHOD.md#重算)
+[選手統計數據](players.csv)　·　[下載軌跡比較工具](https://github.com/C-C-Y-1208/cs-aim-study/raw/refs/heads/main/index.html)　·　[研究方法](METHOD.md)　·　[逐段數據](segments.csv)　·　[原始資料](data/)　·　[重算](METHOD.md#重算)
 
 ![Dust II 雙視角同步回放與速度曲線](preview.png)
 
 下載 `index.html`，雙擊開啟即可比較 **39,302 段**軌跡。左右各選一段，拖動時間軸同步看。
 
-15 段 Dust II 可離線看。選取其他 CS2 片段時，瀏覽器會直接從 Hugging Face 載入畫面，首次可能下載數十 MB。具名選手的歷史 Demo 只有軌跡。
-
 ## 選手統計
 
-[查閱 38 名選手](players.csv)　·　回放的 A、B 選單也可以直接選人。
+38 名具名選手共 1,198 段，僅提供[統計數據](players.csv)與視角軌跡。
 
 以 **s1mple** 為例，兩份 128 Hz 回放共收錄 51 段轉向。當中 12 段轉了 8–12°，峰速中位數 **147.3°/秒**，耗時中位數 **226.6 ms**，3 段出現再次加速。
 
@@ -47,7 +45,7 @@
 | 來源 | 片段 | 峰速 | 耗時 | 再次加速 |
 |---|---:|---:|---:|---:|
 | 具名 6 份（64／128 Hz） | 61 | 119.1°/秒 | 266 ms | 13 次，21.3% |
-| CS2 合計 318 份 | 2,199 | 115.7°/秒 | 203 ms | 388 次，17.6% |
+| 匿名 CS2 | 2,199 | 115.7°/秒 | 203 ms | 388 次，17.6% |
 
 按整份回放重抽 2,000 次，峰速中位數的 95% 區間為 112.82–118.08°/秒。單次動作的差異依然很大，中間一半落在 81 至 150.1°/秒。
 
@@ -67,10 +65,6 @@
 
 記錄越疏，越容易漏掉短暫停頓和修正。再次加速的比例也無法反推一次定位率。
 
-## 放進 AI 比賽可以怎麼試？
-
-給每隊相同的點數，讓它們自行分配給反應、轉向速度和落點精度。用同一批地圖和出生點各跑一輪，比較限制前後，AI 在對手出現前瞄得多近、接觸後花多久才命中。這樣才知道預瞄值多少點數。
-
 ---
 
-新資料與畫格取自 Anirudhh Ramesh 的 [CounterStrike-Dataset](https://huggingface.co/datasets/ArnieRamesh/CounterStrike-Dataset)，使用 1K 子集，按 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) 節錄、換算和疊圖。遊戲素材權利屬 Valve。完整來源和限制見[研究方法](METHOD.md)。
+匿名樣本與畫格取自 Anirudhh Ramesh 的 [CounterStrike-Dataset](https://huggingface.co/datasets/ArnieRamesh/CounterStrike-Dataset)，使用 1K 子集，按 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) 節錄、換算和疊圖。遊戲素材權利屬 Valve。完整來源和限制見[研究方法](METHOD.md)。

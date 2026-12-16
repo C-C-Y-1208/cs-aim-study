@@ -11,9 +11,9 @@
 
 每份是一張地圖的回放，一個系列賽可含多份。兩批的 331 個檔案雜湊都相異。同場比賽的不同版本仍有可能重複。
 
-**新樣本**取自 Anirudhh Ramesh 的 [CounterStrike-Dataset 固定版本](https://huggingface.co/datasets/ArnieRamesh/CounterStrike-Dataset/tree/2118d56506e5382ca70604e3771ad183bb7ed35a)（[論文](https://arxiv.org/abs/2612.01376)）。納入 1K 全部 318 份回放，共 6,508 回合。來源索引缺少可驗證的賽事日期，樣本範圍以清單為準，年份待考。每場的 P 編號分開使用。
+**匿名 CS2**取自 Anirudhh Ramesh 的 [CounterStrike-Dataset 固定版本](https://huggingface.co/datasets/ArnieRamesh/CounterStrike-Dataset/tree/2118d56506e5382ca70604e3771ad183bb7ed35a)（[論文](https://arxiv.org/abs/2612.01376)）。納入 1K 匿名 CS2回放，共 6,508 回合。來源索引缺少可驗證的賽事日期，樣本範圍以清單為準，年份待考。玩家欄位為場內編號。318 份的 `hltv_url` 欄位皆為空，與具名 Demo 的 SHA-256 也各異。
 
-**歷史樣本**來自 [Valve Major 回放存檔](https://github.com/saiko-tech/valve-csgo-event-demos) 和 [CS2 POV Archive](https://huggingface.co/datasets/cs2povarchive/cs2-demos)，按選手和場次挑選。兩份 64 Hz 有 286 段，四份 128 Hz 有 912 段。另兩份 16 Hz、五份 32 Hz 僅保留原始資料。舊年份的角度刻度較粗，兩批分開列出。
+**具名 Demo**來自 [Valve Major 回放存檔](https://github.com/saiko-tech/valve-csgo-event-demos) 和 [CS2 POV Archive](https://huggingface.co/datasets/cs2povarchive/cs2-demos)，按選手和場次挑選。兩份 64 Hz 有 286 段，四份 128 Hz 有 912 段。另兩份 16 Hz、五份 32 Hz 僅保留原始資料。舊年份的角度刻度較粗，兩批分開列出。
 
 ## 從事件找到動作
 
@@ -65,7 +65,7 @@
 
 15 段離線畫面來自 Dust II 回放 0312516b8d，含 6 段同刻命中示例與 9 段其他轉向。畫面是資料集重現的 CS2 視角。青線與橙線是兩段 64 Hz 視角，黃點為起點，白點為當前朝向。用相機矩陣投影到當前或之前最近的 32 fps 畫格。若渲染鏡頭與同刻視角相差超過 10°，且上一畫格與其同刻視角相差在 10° 內，改用上一畫格並標示時間差。數值仍依原始視角計算。視角和渲染鏡頭可能略有偏差，投影只處理旋轉，近處物體會有視差。兩邊以開火時間對齊，速度圖共用刻度。
 
-下載 `index.html` 後用新版 Edge 或 Chrome 開啟。停在一段 CS2 軌跡約 0.7 秒後，瀏覽器會向 Hugging Face 讀取該場的索引和相機表，再按回合及玩家從分片中取出單回合 MP4。頁面依 frame_idx 解碼對應畫格，配對失敗時保留軌跡並提供重試。具名 Demo 僅附角度。
+離線版內嵌 185 張 JPEG。線上讀取測試使用場次 `0312516b8d`、回合索引 0、P5、tick 2930，從 Hugging Face 取得單回合 MP4，再依 frame_idx 解碼。此項測試僅驗證該片段。38 名具名選手的 1,198 段資料均來自另一批 Demo，僅提供軌跡。
 
 瀏覽器允許本機儲存時，索引、相機表與影片會暫存至 IndexedDB。快取會輪替，清除瀏覽器資料後可重新下載。
 
