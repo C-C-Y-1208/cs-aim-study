@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>CS2 · 瞄準回放</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f4ed;
+      color: #162e33;
+      font:
+        16px/1.6 system-ui,
+        "Microsoft JhengHei",
+        sans-serif;
+    }
+    main {
+      width: min(1130px, 94%);
+      margin: 26px auto;
+    }
+    header,
+    .line,
+    nav,
+    .control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      border-top: 4px solid;
+      padding-top: 14px;
+    }
+    h1 {
+      font-size: clamp(28px, 4vw, 44px);
+      margin: 0;
+      letter-spacing: 0.04em;
+    }
+    p {
+      margin: 5px 0 14px;
+    }
+    small,
+    label,
+    footer {
+      color: #4f6163;
+      font-size: 14px;
+    }
+    b {
+      font-variant-numeric: tabular-nums;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      cursor: pointer;
+      color: inherit;
+      max-width: 100%;
+    }
+    button,
+    select {
+      padding: 6px 10px;
+      border: 1px solid #b4beb8;
+      border-radius: 6px;
+      background: #fff;
+    }
+    button:hover,
+    button:focus-visible {
+      background: #ddeee9;
+    }
+    nav {
+      justify-content: flex-start;
+      margin: 18px 0;
+    }
+    nav button {
+      font-size: 14px;
+    }
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .panel {
+      min-width: 0;
+      border-top: 4px solid var(--ink);
+      padding: 14px;
+      background: white;
+    }
+    .panel strong {
+      color: var(--ink);
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .filters select,
+    .filters input {
+      font-size: 14px;
+      padding: 5px;
+      min-width: 0;
+      flex: auto;
+    }
+    .filters input {
+      width: 96px;
+      border: 1px solid #b4beb8;
+      border-radius: 6px;
+    }
+    .detail {
+      font: 13px/1.5 monospace;
+      overflow-wrap: anywhere;
+      min-height: 40px;
+    }
+    svg {
+      width: 100%;
+      display: block;
+    }
+    figure {
+      margin: 14px 0;
+      background: #122c34;
+      color: white;
+      padding: 16px;
+      border-radius: 8px;
+    }
+    .control input {
+      flex: 1;
+      min-width: 100px;
+      accent-color: #d5f87a;
+    }
+    .control button {
+      background: #d5f87a;
+      color: #152e34;
+      border: 0;
+      font-weight: bold;
+    }
+    .legend {
+      font-size: 14px;
+      color: #bfd3d4;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin: 8px 0;
+    }
+    .stats b {
+      display: block;
+      font-size: clamp(14px, 1.7vw, 21px);
+      color: var(--ink);
+    }
+    .stats small {
+      font-size: 12px;
+    }
+    .note {
+      background: #e4ece6;
+      padding: 14px 18px;
+      margin: 16px 0;
+    }
+    a {
+      color: #075c61;
+    }
+    @media (max-width: 740px) {
+      .pair {
+        grid-template-columns: 1fr;
+      }
+      .panel {
+        padding: 10px;
+      }
+      figure {
+        padding: 10px;
+      }
+      .filters input {
+        width: 75px;
+      }
+      main {
+        margin: 15px auto;
+      }
+      button {
+        font-size: 14px;
+      }
+    }
+    body {
+      background: #f4f3ed;
+    }
+    main {
+      max-width: 1190px;
+      margin: 14px auto;
+      width: 95%;
+    }
+    header {
+      padding-top: 8px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: 23px;
+    }
+    h1 span {
+      color: #98a49f;
+    }
+    #theater {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 206px;
+      gap: 10px;
+      background: #10252a;
+      padding: 12px;
+      border-radius: 9px;
+      color: #faf9ee;
+    }
+    #stage {
+      position: relative;
+      align-self: center;
+      overflow: hidden;
+      border-radius: 5px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16/9;
+    }
+    #frameTag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      background: #08191bcb;
+      font: 13px/1.6 monospace;
+    }
+    #clips {
+      height: 100%;
+      display: grid;
+      grid-template-rows: repeat(6, 1fr);
+      gap: 5px;
+    }
+    #clips button {
+      display: flex;
+      align-items: center;
+      text-align: left;
+      gap: 8px;
+      border: 1px solid transparent;
+      background: #1e393e;
+      color: #eefff8;
+      padding: 4px 6px;
+      font-size: 14px;
+    }
+    #clips img {
+      width: 47%;
+      aspect-ratio: 16/9;
+      object-fit: cover;
+      border-radius: 3px;
+    }
+    #clips button[aria-pressed="true"] {
+      border-color: #a6f2a5;
+      background: #285351;
+    }
+    #clips small {
+      color: #c3d8d7;
+      font-size: 12px;
+      display: block;
+    }
+    #opts {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+    }
+    #opts label {
+      color: #e0efec;
+    }
+    #opts input {
+      accent-color: #bafa88;
+    }
+    #timeTag {
+      font: 14px monospace;
+      width: 82px;
+      text-align: right;
+    }
+    #pace {
+      background: #244145;
+      border: 0;
+    }
+    #prev,
+    #next {
+      font-size: 23px;
+      line-height: 1.1;
+      background: #244145;
+      color: #fff;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      padding: 18px 0;
+    }
+    #total {
+      font-weight: 400;
+      color: #4f6567;
+      font-size: 14px;
+    }
+    footer {
+      font-size: 12px;
+      line-height: 1.8;
+      border-top: 1px solid #c9cfcb;
+      padding-top: 10px;
+    }
+    #theater .control {
+      gap: 6px;
+    }
+    @media (max-width: 880px) {
+      #theater {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 6px;
+      }
+      aside {
+        grid-row: 3;
+      }
+      #clips {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: 1fr 1fr;
+      }
+      #clips button {
+        padding: 2px;
+        gap: 3px;
+        font-size: 12px;
+      }
+      #clips small {
+        font-size: 10px;
+      }
+      #frameTag {
+        font-size: 10px;
+        top: 4px;
+        left: 4px;
+      }
+      #time {
+        min-width: 38px;
+      }
+      #timeTag {
+        width: 65px;
+        font-size: 11px;
+      }
+      #theater button,
+      #pace {
+        padding: 4px 6px;
+      }
+      #clips button {
+        padding: 2px;
+      }
+      h1 {
+        font-size: 17px;
+      }
+      header small {
+        font-size: 12px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h1>CS2　<span>／</span>　瞄準回放</h1>
+      <small>Dust II　·　32 FPS</small>
+    </header>
+    <section id="theater">
+      <div id="stage">
+        <canvas
+          width="1280"
+          height="720"
+          id="screen"
+          aria-label="Dust II 第一人稱視角與準星軌跡"
+        ></canvas
+        ><span id="frameTag"></span>
+      </div>
+      <aside><div id="clips"></div></aside>
+      <div class="control">
+        <button id="go">重播</button
+        ><button id="prev" aria-label="上一幀">‹</button
+        ><button id="next" aria-label="下一幀">›</button
+        ><input
+          aria-label="回放進度"
+          id="time"
+          type="range"
+          min="0"
+          max="16"
+          step="1"
+          value="16"
+        /><b id="timeTag"></b
+        ><select id="pace" aria-label="速度">
+          <option value="8">⅛ ×</option>
+          <option value="4" selected>¼ ×</option>
+          <option value="1">1 ×</option>
+        </select>
+      </div>
+      <div id="opts">
+        <label><input type="checkbox" id="trail" checked /> 軌跡</label
+        ><label><input type="checkbox" id="zoom" checked /> 2× 放大</label>
+      </div>
+    </section>
+    <details id="more">
+      <summary>全部軌跡　<span id="total"></span></summary>
+      <nav>
+        <button id="pair1">NiKo × s1mple</button
+        ><button id="pair2">s1mple × 2</button
+        ><button id="pair3">Dust II</button>
+      </nav>
+      <div class="pair" id="filters"></div>
+      <figure>
+        <div class="line">
+          <b>視角路徑　／　單位為度</b
+          ><span class="legend">○ 起點　＋ 事件時的朝向　● 當前位置</span>
+        </div>
+        <div class="pair" id="plots"></div>
+        <div class="control">
+          <button id="play">慢速重播</button
+          ><input
+            type="range"
+            id="scrub"
+            aria-label="相對事件時間"
+            step="31.25"
+            max="0"
+            min="-500"
+            value="0"
+          /><b id="clock">0 ms</b>
+        </div>
+      </figure>
+    </details>
+    <footer>
+      CS2 回放與標記 ·
+      <a
+        href="https://huggingface.co/datasets/ArnieRamesh/CounterStrike-Dataset"
+        >Anirudhh Ramesh / CounterStrike-1K</a
+      >
+      ·
+      <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>
+      · 節錄畫格與軌跡疊圖　／　Valve Major 回放存檔 · CS2 POV Archive
+    </footer>
+  </main>
+  <script>
+    const rows = "__TRAJECTORY_DATA__";
+    const el = (id) => document.getElementById(id),
+      colors = ["#52e0ce", "#ffaf68"];
+    el("total").textContent =
+      rows.length.toLocaleString("en-US") + " 段轉向 · 32 Hz";
+    let chosen = [],
+      timer,
+      lists = [[], []];
+    const maps = [...new Set(rows.map((x) => x.map))].sort();
+    function panel(i) {
+      const box = document.createElement("section");
+      box.className = "panel";
+      box.style.setProperty("--ink", i ? "#9f450c" : "#00645e");
+      box.innerHTML =
+        '<div class="line"><strong></strong><span><button aria-label="上一段">←</button> <span class="count"></span> <button aria-label="下一段">→</button></span></div>' +
+        '<div class="filters"><select aria-label="來源"><option value="">兩批資料</option><option value="hf">新樣本</option><option value="demo">具名回放</option></select><select aria-label="地圖"><option value="">所有地圖</option>' +
+        maps.map((m) => "<option>" + m + "</option>").join("") +
+        '</select><select aria-label="距離"><option value="">4–20°</option><option value="mid">8–12°</option></select><select aria-label="事件"><option value="">全部事件</option><option value="hit">同刻命中</option></select><input type="search" aria-label="搜尋選手或 tick" placeholder="選手 / tick"></div><div class="detail"></div><div class="stats"></div>';
+      el("filters").append(box);
+      const plot = document.createElement("div");
+      el("plots").append(plot);
+      const [src, map, band, hit, q] = box.querySelectorAll("select,input");
+      const buttons = box.querySelectorAll("button");
+      const update = (n = 0) => {
+        const list = lists[i];
+        chosen[i] = list.length ? list[(n + list.length) % list.length] : null;
+        const r = chosen[i];
+        for (let b of buttons) b.disabled = list.length < 2;
+        box.querySelector("strong").textContent =
+          (i ? "B　" : "A　") +
+          (r ? r.player + " · " + r.map : "請放寬篩選條件");
+        box.querySelector(".count").textContent =
+          list.indexOf(r) + 1 + " / " + list.length;
+        box.querySelector(".detail").textContent = r
+          ? r.id +
+            " · tick " +
+            r.tick +
+            " · " +
+            (r.contact ? "同刻命中" : "其餘事件") +
+            " · " +
+            (r.reaccel ? "有再次加速" : "未達再加速門檻")
+          : "";
+        box.querySelector(".stats").innerHTML = r
+          ? ["淨轉角", "實際路徑", "峰速 °/s", "耗時 ms"]
+              .map(
+                (k, j) =>
+                  "<div><small>" +
+                  k +
+                  "</small><b>" +
+                  [
+                    r.distance.toFixed(2) + "°",
+                    r.travel.toFixed(2) + "°",
+                    r.vmax.toFixed(1),
+                    Math.round(r.ms),
+                  ][j] +
+                  "</b></div>",
+              )
+              .join("")
+          : "";
+        stop();
+        el("scrub").value = 0;
+        draw();
+      };
+      const filter = () => {
+        lists[i] = rows.filter(
+          (r) =>
+            (!src.value || src.value === r.source) &&
+            (!map.value || map.value === r.map) &&
+            (!band.value || (r.distance >= 8 && r.distance <= 12)) &&
+            (!hit.value || r.contact) &&
+            (r.player + " " + r.id + " " + r.tick)
+              .toLowerCase()
+              .includes(q.value.trim().toLowerCase()),
+        );
+        update();
+      };
+      for (const c of [src, map, band, hit, q]) c.oninput = filter;
+      buttons.forEach(
+        (b, j) =>
+          (b.onclick = () => update(lists[i].indexOf(chosen[i]) + 2 * j - 1)),
+      );
+      return (tick, dust) => {
+        src.value = dust ? "hf" : "demo";
+        map.value = dust ? "dust2" : "";
+        band.value = "mid";
+        hit.value = "hit";
+        q.value = "";
+        filter();
+        update(dust ? i : lists[i].findIndex((x) => x.tick === tick));
+      };
+    }
+    function draw() {
+      const active = chosen.filter(Boolean),
+        points = active.flatMap((r) => r.path);
+      const scale = Math.min(
+        210 / Math.max(1, ...points.map((p) => Math.abs(p[1]))),
+        128 / Math.max(1, ...points.map((p) => Math.abs(p[2]))),
+      );
+      const maxV = Math.max(1, ...active.map((r) => r.vmax));
+      const slider = el("scrub");
+      slider.min = -Math.max(31.25, ...active.map((r) => r.ms));
+      el("play").disabled = !active.length;
+      const t = +slider.value;
+      el("clock").textContent = t + " ms";
+      for (let i = 0; i < 2; i++) {
+        const plot = el("plots").children[i],
+          r = chosen[i],
+          c = colors[i];
+        if (!r) {
+          plot.innerHTML = "";
+          continue;
+        }
+        const xy = ([_, x, y]) => [240 - x * scale, 153 + y * scale],
+          tx = (u) => 25 + 430 * (1 - u / slider.min);
+        const p = r.path,
+          shown = p.filter((v) => v[0] <= t),
+          last = shown.at(-1);
+        let grid = "";
+        for (let n = -30; n <= 30; n += 5)
+          grid +=
+            '<path d="M' +
+            (240 + n * scale) +
+            " 8v290M10 " +
+            (153 + n * scale) +
+            'h460"/>';
+        let speeds = p
+          .slice(1)
+          .map(([ms, x, y], j) => [
+            tx(ms),
+            413 - (74 * Math.hypot(p[j][1] - x, p[j][2] - y) * 32) / maxV,
+          ]);
+        plot.innerHTML =
+          '<svg viewBox="0 0 480 442" role="img" aria-label="視角與速度"><defs><clipPath id="clip' +
+          i +
+          '"><rect x="10" y="8" width="460" height="290"/></clipPath></defs><g clip-path="url(#clip' +
+          i +
+          ')" stroke="#35535a">' +
+          grid +
+          "</g>" +
+          '<g fill="none" stroke="' +
+          c +
+          '"><polyline opacity=".28" points="' +
+          p.map(xy).join(" ") +
+          '"/><polyline stroke-width="2.7" points="' +
+          shown.map(xy).join(" ") +
+          '"/><circle cx="' +
+          xy(p[0])[0] +
+          '" cy="' +
+          xy(p[0])[1] +
+          '" r="7"/>' +
+          shown
+            .map(
+              (v) =>
+                '<circle cx="' +
+                xy(v)[0] +
+                '" cy="' +
+                xy(v)[1] +
+                '" r="2.8" fill="' +
+                c +
+                '"/>',
+            )
+            .join("") +
+          (last
+            ? '<circle cx="' +
+              xy(last)[0] +
+              '" cy="' +
+              xy(last)[1] +
+              '" r="5" fill="' +
+              c +
+              '"/>'
+            : "") +
+          '<path d="M231 153h18M240 144v18" stroke="white" stroke-width="2"/><path d="M25 413H455" stroke="#6e8b91"/><polyline stroke-width="2.5" points="' +
+          speeds.join(" ") +
+          '"/><path d="M' +
+          tx(t) +
+          ' 334v80" stroke="#e6ffb6"/></g>' +
+          '<g fill="' +
+          c +
+          '" font-size="15"><text x="20" y="26">' +
+          (i ? "B" : "A") +
+          '　格距 5°</text><text x="20" y="325">速度　0–' +
+          Math.ceil(maxV) +
+          ' °/s</text><text x="20" y="433">' +
+          slider.min +
+          ' ms</text><text x="455" y="433" text-anchor="end">0 ms</text></g></svg>';
+      }
+    }
+    function stop() {
+      clearInterval(timer);
+      timer = null;
+      el("play").textContent = "慢速重播";
+    }
+    el("scrub").oninput = () => {
+      stop();
+      draw();
+    };
+    el("play").onclick = () => {
+      if (timer) return stop();
+      const s = el("scrub");
+      if (+s.value === 0) s.value = s.min;
+      draw();
+      el("play").textContent = "暫停";
+      timer = setInterval(() => {
+        s.value = +s.value + 31.25;
+        draw();
+        if (+s.value === 0) stop();
+      }, 175);
+    };
+    const left = panel(0),
+      right = panel(1);
+    el("pair1").onclick = () => {
+      left(145988);
+      right(380510);
+    };
+    el("pair2").onclick = () => {
+      left(380510);
+      right(465614);
+    };
+    el("pair3").onclick = () => {
+      left(0, true);
+      right(0, true);
+    };
+    el("pair1").click();
+    const clips = "__CLIP_DATA__";
+    const ctx = el("screen").getContext("2d"),
+      time = el("time");
+    const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
+    let current,
+      imgs = [],
+      loop,
+      version = 0;
+    function paint() {
+      const f = +time.value,
+        im = imgs[f];
+      if (!im?.naturalWidth) return;
+      const [, frame, right, up, forward, px, py] = current.track[f];
+      const z = el("zoom").checked ? 2 : 1;
+      ctx.drawImage(
+        im,
+        640 - 640 / z,
+        360 - 360 / z,
+        1280 / z,
+        720 / z,
+        0,
+        0,
+        1280,
+        720,
+      );
+      const path = current.track.slice(+time.min, f + 1).map((x) => {
+        const dir = x[4],
+          depth = dot(forward, dir);
+        return [
+          640 + (640 * z * px * dot(right, dir)) / depth,
+          360 - (360 * z * py * dot(up, dir)) / depth,
+        ];
+      });
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      if (el("trail").checked) {
+        ctx.beginPath();
+        for (const xy of path) ctx.lineTo(...xy);
+        ctx.strokeStyle = "#061d2aab";
+        ctx.lineWidth = 6;
+        ctx.stroke();
+        ctx.strokeStyle = "#3cf7fb";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        path.slice(0, -1).forEach(([x, y], i) => {
+          ctx.beginPath();
+          ctx.arc(x, y, i ? 3 : 6, 0, Math.PI * 2);
+          ctx.fillStyle = i ? "#fff" : "#ffdc54";
+          ctx.fill();
+          ctx.strokeStyle = "#0a212a";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        });
+      }
+      ctx.beginPath();
+      for (const [x, y] of [
+        [1, 0],
+        [-1, 0],
+        [0, -1],
+        [0, 1],
+      ]) {
+        ctx.moveTo(640 + x * 4, 360 + y * 4);
+        ctx.lineTo(640 + x * 12, 360 + y * 12);
+      }
+      ctx.strokeStyle = "#0d1519";
+      ctx.lineWidth = 6;
+      ctx.stroke();
+      ctx.strokeStyle = "#c7ff4d";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      el("timeTag").textContent = (f - 16) * 31.25 + " ms";
+      el("frameTag").textContent =
+        "R" +
+        (1 + current.round) +
+        "  ·  " +
+        current.player +
+        "  /  tick " +
+        current.track[f][0];
+    }
+    function pause() {
+      clearTimeout(loop);
+      loop = null;
+      el("go").textContent = "重播";
+    }
+    function start() {
+      if (loop) return pause();
+      if (+time.value === 16) time.value = time.min;
+      el("go").textContent = "暫停";
+      paint();
+      function step() {
+        time.value = +time.value + 1;
+        paint();
+        if (+time.value === 16) return pause();
+        loop = setTimeout(step, 31.25 * +el("pace").value);
+      }
+      loop = setTimeout(step, 31.25 * +el("pace").value);
+    }
+    async function choose(i) {
+      pause();
+      const token = ++version;
+      current = clips[i];
+      time.min = current.start;
+      time.value = 16;
+      Array.from(el("clips").children).forEach((b, j) =>
+        b.setAttribute("aria-pressed", i === j),
+      );
+      imgs = current.frames.map((url) => {
+        let img = new Image();
+        img.src = url;
+        return img;
+      });
+      el("go").disabled = true;
+      await Promise.all(imgs.slice(+time.min).map((x) => x.decode()));
+      if (token !== version) return;
+      el("go").disabled = false;
+      paint();
+    }
+    clips.forEach((c, i) => {
+      const button = document.createElement("button"),
+        img = document.createElement("img");
+      img.src = c.frames[16];
+      img.alt = "";
+      const item = rows.find(
+        (r) => r.id === "0312516b8d" && r.tick === c.tick && r.contact,
+      );
+      c.start = 16 - Math.round(item.ms / 31.25);
+      c.round = item.round;
+      c.player = item.player;
+      button.append(img);
+      let label = document.createElement("span");
+      label.innerHTML =
+        item.distance.toFixed(1) +
+        "° <small>" +
+        Math.round(item.ms) +
+        " ms</small>";
+      button.append(label);
+      button.onclick = () => choose(i);
+      button.title = "第 " + (1 + item.round) + " 回合 · " + item.player;
+      el("clips").append(button);
+    });
+    el("go").onclick = start;
+    time.oninput = () => {
+      pause();
+      paint();
+    };
+    for (const [id, n] of [
+      ["prev", -1],
+      ["next", 1],
+    ])
+      el(id).onclick = () => {
+        pause();
+        time.value = +time.value + n;
+        paint();
+      };
+    for (const k of ["trail", "zoom"]) el(k).onchange = paint;
+    choose(0);
+  </script>
+</html>

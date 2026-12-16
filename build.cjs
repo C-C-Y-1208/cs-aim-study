@@ -1,0 +1,275 @@
+// Offline build, Node 24. Each anonymous identifier is local to a map recording.
+const fs = require("node:fs"),
+  z = require("node:zlib"),
+  assert = require("node:assert/strict");
+const { rad, profile } = require("./motion.cjs"),
+  app = require("./control.cjs");
+process.chdir(__dirname);
+const read = (f) =>
+  z.gunzipSync(fs.readFileSync("data/" + f + ".gz")).toString();
+const hf = read("hf.jsonl")
+  .trim()
+  .split("\n")
+  .map((s) => JSON.parse(s));
+const old = JSON.parse(read("legacy.json")),
+  sources = require("./data/sources.json");
+assert.deepEqual(
+  hf.map((x) => x.id),
+  sources.map((x) => x.id),
+);
+assert.equal(
+  new Set([
+    ...sources.map((x) => x.demo_sha256),
+    ...require("./data/legacy-sources.json").map((x) => x.sha256),
+  ]).size,
+  53,
+);
+const out = (file, text) =>
+  fs.writeFileSync(file, text.replaceAll("\r\n", "\n"));
+const csv = (file, rows) =>
+  out(
+    file,
+    [
+      Object.keys(rows[0]).join(","),
+      ...rows.map((row) =>
+        Object.values(row)
+          .map((x) => (typeof x === "string" ? JSON.stringify(x) : x))
+          .join(","),
+      ),
+    ].join("\n") + "\n",
+  );
+const near = (x) => x.distance >= 8 && x.distance <= 12;
+const rows = [];
+function collect(source, d, player, round, tick, contact, angles, rate) {
+  const m = profile(angles, 0, rate);
+  if (!m) return;
+  const {
+    distance,
+    travel,
+    eff,
+    ms,
+    vmax,
+    reaccel,
+    path,
+    lo,
+    hi,
+    early,
+    native,
+  } = m;
+  assert(
+    path.length >= 4 &&
+      path.at(-1).every((v) => v === 0) &&
+      eff <= 1.0001 &&
+      distance >= 4 &&
+      distance <= 20,
+  );
+  rows.push({
+    source,
+    id: d.id,
+    map: d.map.slice(3),
+    player,
+    round,
+    tick,
+    contact,
+    distance,
+    travel,
+    eff,
+    ms,
+    vmax,
+    reaccel,
+    path,
+    lo,
+    hi,
+    early,
+    native,
+  });
+}
+for (const d of old)
+  for (const [player, t, hit, a] of d.windows)
+    collect(
+      "demo",
+      d,
+      player,
+      "",
+      t,
+      hit,
+      a.map(([ms, yaw, pitch, dead]) => ({ ms, yaw, pitch, dead })),
+      d.rate,
+    );
+for (const d of hf)
+  for (const [round, p, t, hit, y, a] of d.rows) {
+    assert(y.length === 35 && a.length === 35);
+    collect(
+      "hf",
+      d,
+      "P" + p,
+      round,
+      t,
+      hit,
+      y.map((v, i) => ({
+        ms: (i - 34) * 15.625,
+        yaw: v * rad,
+        pitch: a[i] * rad,
+      })),
+      64,
+    );
+  }
+assert.equal(
+  new Set(rows.map((x) => [x.id, x.round, x.player, x.tick].join("/"))).size,
+  rows.length,
+);
+const med = (g, f) => {
+  let a = g.map(f).sort((a, b) => a - b);
+  return (a[(a.length - 1) >> 1] + a[a.length >> 1]) / 2;
+};
+const fmt = (n) => +n.toFixed(1);
+function stats(g) {
+  if (!g.length) return { n: 0 };
+  const q = (k, p) => {
+    const a = g.map((x) => x[k]).sort((a, b) => a - b),
+      i = (a.length - 1) * p;
+    return fmt(
+      a[Math.floor(i)] + (i % 1) * (a[Math.ceil(i)] - a[Math.floor(i)]),
+    );
+  };
+  return {
+    n: g.length,
+    files: new Set(g.map((x) => x.id)).size,
+    speed: [0.25, 0.5, 0.75].map((p) => q("vmax", p)),
+    ms: [0.25, 0.5, 0.75].map((p) => q("ms", p)),
+    straight: fmt(med(g, (x) => x.eff) * 100),
+    again: g.filter((x) => x.reaccel).length,
+    percent: fmt((100 * g.filter((x) => x.reaccel).length) / g.length),
+  };
+}
+const statsBySource = {};
+for (const source of ["demo", "hf"]) {
+  const a = rows.filter((x) => x.source === source),
+    b = a.filter(near),
+    c = b.filter((x) => x.contact);
+  const bands = [
+    (x) => x.distance < 8,
+    near,
+    (x) => x.distance > 12 && x.distance <= 16,
+    (x) => x.distance > 16,
+  ];
+  statsBySource[source] = {
+    all: stats(a),
+    mid: stats(b),
+    contact: stats(c),
+    byAngle: bands.map((fn) => stats(a.filter(fn).filter((x) => x.contact))),
+    maps: Object.fromEntries(
+      Object.entries(Object.groupBy(a, (x) => x.map)).map(([map, g]) => [
+        map,
+        stats(g.filter(near).filter((x) => x.contact)),
+      ]),
+    ),
+  };
+}
+assert.deepEqual(
+  [
+    statsBySource.demo.all.n,
+    statsBySource.demo.mid.n,
+    statsBySource.demo.contact.n,
+  ],
+  [2049, 582, 107],
+);
+const checks = {};
+const focus = rows.filter((x) => x.source === "hf" && near(x) && x.contact);
+for (const k of ["lo", "hi", "early", "native"]) {
+  const g = focus.filter((x) => x[k] && near(x[k]));
+  const pair = (f) => [fmt(med(g, (x) => f(x))), fmt(med(g, (x) => f(x[k])))];
+  checks[k] = {
+    n: g.length,
+    speed: pair((x) => x.vmax ?? x.peak),
+    again: [
+      g.filter((x) => x.reaccel).length,
+      g.filter((x) => x[k].reaccel).length,
+    ],
+  };
+}
+const control = JSON.parse(read("control.json")).flatMap((d) => {
+  const g = app(d);
+  assert.equal(g.length, d.result.oneFlick.count);
+  assert.equal(
+    g.filter((x) => x.original.landed).length,
+    d.result.oneFlick.landed,
+  );
+  return g;
+});
+assert.equal(control.length, 593);
+const sampling = {
+  n: control.length,
+  original: control.filter((x) => x.original.landed).length,
+};
+for (const h of [16, 32, 64, 128])
+  sampling[h] = Array.from(
+    { length: 8 },
+    (_, j) => control.filter((x) => x.down[h].phases[j]).length,
+  );
+const summary = {
+  rounds: sources.reduce((n, s) => n + s.rounds, 0),
+  flow: [0, 1, 2].map((i) => hf.reduce((n, x) => n + x.counts[i], 0)),
+  ...statsBySource,
+  checks,
+  sampling,
+};
+const { snapshot, uncertainty } = require("./context.cjs");
+const context = snapshot(hf);
+summary.context = context.summary;
+summary.uncertainty = uncertainty(focus);
+csv("orientation.csv", context.all);
+out("summary.json", JSON.stringify(summary, null, 2) + "\n");
+csv(
+  "segments.csv",
+  rows.map(({ path, lo, hi, early, native, ...row }) => row),
+);
+csv(
+  "sampling.csv",
+  control.map((x) => ({
+    run: x.file,
+    ms: x.time,
+    original: +x.original.landed,
+    ...Object.fromEntries(
+      [16, 32, 64, 128].flatMap((h) =>
+        x.down[h].phases.map((y, i) => ["hz" + h + "_" + i, y]),
+      ),
+    ),
+  })),
+);
+console.log(
+  JSON.stringify({
+    ...summary,
+    demo: summary.demo.contact,
+    hf: { ...summary.hf, maps: undefined },
+  }),
+);
+
+const clips = require("./frames/camera.json").map(({ tick, track }) => {
+  const row = rows.find(
+    (x) => x.id === "0312516b8d" && x.tick === tick && x.contact,
+  );
+  assert.equal(track.at(-1)[0], tick);
+  assert.equal(track.length, 17);
+  const frames = track.map(([t, frame, right, up, forward], i) => {
+    assert.equal(t, tick + 2 * (i - 16));
+    assert(Math.abs(Math.hypot(...forward) - 1) < 1e-5);
+    const img = fs.readFileSync(
+      "frames/" + tick + "-" + String(i).padStart(2, "0") + ".jpg",
+    );
+    return "data:image/jpeg;base64," + img.toString("base64");
+  });
+  assert(row.ms <= 500);
+  return { tick, track, frames };
+});
+out(
+  "index.html",
+  fs
+    .readFileSync("viewer.html", "utf8")
+    .replace('"__CLIP_DATA__"', () => JSON.stringify(clips))
+    .replace('"__TRAJECTORY_DATA__"', () =>
+      JSON.stringify(
+        rows.map(({ lo, hi, early, native, ...r }) => r),
+      ).replaceAll("<", "\\u003c"),
+    ),
+);

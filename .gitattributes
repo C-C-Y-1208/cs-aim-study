@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.gz binary
+*.jpg binary
+*.png binary
+index.html -diff linguist-generated=true
+*.csv linguist-generated=true
