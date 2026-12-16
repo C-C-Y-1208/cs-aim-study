@@ -439,6 +439,7 @@
   </main>
   <script>
     const rows = "__TRAJECTORY_DATA__";
+    const original = new Set("__PILOT_IDS__");
     const el = (id) => document.getElementById(id),
       colors = ["#52e0ce", "#ffaf68"];
     el("total").textContent =
@@ -453,7 +454,7 @@
       box.style.setProperty("--ink", i ? "#9f450c" : "#00645e");
       box.innerHTML =
         '<div class="line"><strong></strong><span><button aria-label="上一段">←</button> <span class="count"></span> <button aria-label="下一段">→</button></span></div>' +
-        '<div class="filters"><select aria-label="來源"><option value="">兩批資料</option><option value="hf">新樣本</option><option value="demo">具名回放</option></select><select aria-label="地圖"><option value="">所有地圖</option>' +
+        '<div class="filters"><select aria-label="來源"><option value="">全部來源</option><option value="hf">CS2 全部 318 份</option><option value="pilot">原先 40 份</option><option value="extra">追加 278 份</option><option value="demo">具名回放</option></select><select aria-label="地圖"><option value="">所有地圖</option>' +
         maps.map((m) => "<option>" + m + "</option>").join("") +
         '</select><select aria-label="距離"><option value="">4–20°</option><option value="mid">8–12°</option></select><select aria-label="事件"><option value="">全部事件</option><option value="hit">同刻命中</option></select><input type="search" aria-label="搜尋選手或 tick" placeholder="選手 / tick"></div><div class="detail"></div><div class="stats"></div>';
       el("filters").append(box);
@@ -504,7 +505,10 @@
       const filter = () => {
         lists[i] = rows.filter(
           (r) =>
-            (!src.value || src.value === r.source) &&
+            (!src.value ||
+              src.value === r.source ||
+              (r.source === "hf" &&
+                src.value === (original.has(r.id) ? "pilot" : "extra"))) &&
             (!map.value || map.value === r.map) &&
             (!band.value || (r.distance >= 8 && r.distance <= 12)) &&
             (!hit.value || r.contact) &&

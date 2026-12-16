@@ -1,9 +1,9 @@
 {
-  "rounds": 862,
+  "rounds": 6508,
   "flow": [
-    126007,
-    19174,
-    19141
+    964257,
+    147490,
+    147184
   ],
   "demo": {
     "all": {
@@ -234,308 +234,308 @@
   },
   "hf": {
     "all": {
-      "n": 4679,
-      "files": 40,
+      "n": 35778,
+      "files": 318,
       "speed": [
-        59.2,
-        86.5,
-        129
+        58.2,
+        85.7,
+        129.6
       ],
       "ms": [
         125,
-        218.8,
+        250,
+        375
+      ],
+      "straight": 97.9,
+      "again": 5360,
+      "percent": 15
+    },
+    "mid": {
+      "n": 9572,
+      "files": 317,
+      "speed": [
+        68,
+        99.9,
+        133.1
+      ],
+      "ms": [
+        125,
+        250,
         375
       ],
       "straight": 98,
-      "again": 719,
-      "percent": 15.4
-    },
-    "mid": {
-      "n": 1302,
-      "files": 40,
-      "speed": [
-        67,
-        100.2,
-        134.2
-      ],
-      "ms": [
-        125,
-        281.3,
-        375
-      ],
-      "straight": 97.7,
-      "again": 212,
-      "percent": 16.3
+      "again": 1452,
+      "percent": 15.2
     },
     "contact": {
-      "n": 297,
-      "files": 40,
+      "n": 2087,
+      "files": 316,
       "speed": [
-        75.2,
-        106.9,
-        136.4
+        76.6,
+        106.7,
+        136.6
       ],
       "ms": [
         125,
         218.8,
         375
       ],
-      "straight": 96.4,
-      "again": 48,
-      "percent": 16.2
+      "straight": 97.3,
+      "again": 352,
+      "percent": 16.9
     },
     "byAngle": [
       {
-        "n": 505,
-        "files": 40,
+        "n": 4039,
+        "files": 318,
         "speed": [
-          51.6,
-          66.8,
-          84.4
+          50.8,
+          67.2,
+          87.4
         ],
         "ms": [
           125,
           156.3,
-          281.3
+          312.5
         ],
-        "straight": 97.7,
-        "again": 76,
-        "percent": 15
+        "straight": 97.2,
+        "again": 665,
+        "percent": 16.5
       },
       {
-        "n": 297,
-        "files": 40,
+        "n": 2087,
+        "files": 316,
         "speed": [
-          75.2,
-          106.9,
-          136.4
+          76.6,
+          106.7,
+          136.6
         ],
         "ms": [
           125,
           218.8,
           375
         ],
-        "straight": 96.4,
-        "again": 48,
-        "percent": 16.2
+        "straight": 97.3,
+        "again": 352,
+        "percent": 16.9
       },
       {
-        "n": 151,
-        "files": 38,
+        "n": 1110,
+        "files": 300,
         "speed": [
-          98,
-          143.4,
-          176.7
+          100.9,
+          142.7,
+          181.6
+        ],
+        "ms": [
+          125,
+          281.3,
+          375
+        ],
+        "straight": 97.9,
+        "again": 191,
+        "percent": 17.2
+      },
+      {
+        "n": 646,
+        "files": 270,
+        "speed": [
+          125.8,
+          181.6,
+          229.6
+        ],
+        "ms": [
+          156.3,
+          281.3,
+          406.3
+        ],
+        "straight": 97.6,
+        "again": 89,
+        "percent": 13.8
+      }
+    ],
+    "maps": {
+      "ancient": {
+        "n": 310,
+        "files": 45,
+        "speed": [
+          72.7,
+          103.5,
+          138.2
+        ],
+        "ms": [
+          125,
+          234.4,
+          375
+        ],
+        "straight": 97.6,
+        "again": 51,
+        "percent": 16.5
+      },
+      "anubis": {
+        "n": 287,
+        "files": 37,
+        "speed": [
+          73.5,
+          107.7,
+          135.4
+        ],
+        "ms": [
+          125,
+          218.8,
+          375
+        ],
+        "straight": 97.8,
+        "again": 52,
+        "percent": 18.1
+      },
+      "cache": {
+        "n": 229,
+        "files": 39,
+        "speed": [
+          76.4,
+          101.1,
+          134.9
         ],
         "ms": [
           125,
           250,
           375
         ],
-        "straight": 97.8,
-        "again": 17,
-        "percent": 11.3
-      },
-      {
-        "n": 97,
-        "files": 34,
-        "speed": [
-          114,
-          186.3,
-          239.6
-        ],
-        "ms": [
-          156.3,
-          312.5,
-          375
-        ],
-        "straight": 98.6,
-        "again": 13,
-        "percent": 13.4
-      }
-    ],
-    "maps": {
-      "ancient": {
-        "n": 43,
-        "files": 5,
-        "speed": [
-          69.7,
-          116.2,
-          151.9
-        ],
-        "ms": [
-          187.5,
-          281.3,
-          406.3
-        ],
-        "straight": 91.9,
-        "again": 10,
-        "percent": 23.3
-      },
-      "anubis": {
-        "n": 58,
-        "files": 5,
-        "speed": [
-          71.8,
-          105.1,
-          122.7
-        ],
-        "ms": [
-          125,
-          203.1,
-          343.8
-        ],
-        "straight": 98.4,
-        "again": 10,
-        "percent": 17.2
-      },
-      "cache": {
-        "n": 35,
-        "files": 5,
-        "speed": [
-          73.8,
-          96.1,
-          131
-        ],
-        "ms": [
-          125,
-          187.5,
-          375
-        ],
-        "straight": 99.1,
-        "again": 4,
-        "percent": 11.4
+        "straight": 97,
+        "again": 43,
+        "percent": 18.8
       },
       "dust2": {
-        "n": 40,
-        "files": 5,
+        "n": 248,
+        "files": 40,
         "speed": [
-          71.5,
-          102.9,
-          125.3
-        ],
-        "ms": [
-          148.4,
-          281.3,
-          343.8
-        ],
-        "straight": 92.8,
-        "again": 5,
-        "percent": 12.5
-      },
-      "inferno": {
-        "n": 25,
-        "files": 5,
-        "speed": [
-          88.3,
-          117.3,
-          148.9
+          73.6,
+          106.8,
+          137.7
         ],
         "ms": [
           125,
-          156.3,
+          265.6,
           375
         ],
-        "straight": 92.4,
-        "again": 2,
-        "percent": 8
-      },
-      "mirage": {
-        "n": 34,
-        "files": 5,
-        "speed": [
-          84.9,
-          116.5,
-          139.3
-        ],
-        "ms": [
-          125,
-          156.3,
-          375
-        ],
-        "straight": 96.4,
-        "again": 7,
-        "percent": 20.6
-      },
-      "nuke": {
-        "n": 36,
-        "files": 5,
-        "speed": [
-          60.2,
-          103.5,
-          132.7
-        ],
-        "ms": [
-          156.3,
-          296.9,
-          375
-        ],
-        "straight": 96,
-        "again": 7,
+        "straight": 96.1,
+        "again": 48,
         "percent": 19.4
       },
-      "overpass": {
-        "n": 26,
-        "files": 5,
+      "inferno": {
+        "n": 250,
+        "files": 38,
         "speed": [
-          103.2,
-          123.3,
-          136.5
+          80.3,
+          113.5,
+          135.9
         ],
         "ms": [
           125,
-          156.3,
+          187.5,
           375
         ],
-        "straight": 96.8,
-        "again": 3,
-        "percent": 11.5
+        "straight": 98,
+        "again": 40,
+        "percent": 16
+      },
+      "mirage": {
+        "n": 287,
+        "files": 40,
+        "speed": [
+          77.8,
+          107.4,
+          138.1
+        ],
+        "ms": [
+          125,
+          250,
+          375
+        ],
+        "straight": 96.3,
+        "again": 47,
+        "percent": 16.4
+      },
+      "nuke": {
+        "n": 269,
+        "files": 37,
+        "speed": [
+          77.4,
+          104.2,
+          134.8
+        ],
+        "ms": [
+          125,
+          250,
+          375
+        ],
+        "straight": 97.7,
+        "again": 40,
+        "percent": 14.9
+      },
+      "overpass": {
+        "n": 207,
+        "files": 40,
+        "speed": [
+          78.1,
+          111.1,
+          137
+        ],
+        "ms": [
+          125,
+          187.5,
+          375
+        ],
+        "straight": 97.2,
+        "again": 31,
+        "percent": 15
       }
     }
   },
   "checks": {
     "lo": {
-      "n": 239,
+      "n": 1649,
       "speed": [
         108.3,
         108.3
       ],
       "again": [
-        39,
-        39
+        262,
+        262
       ]
     },
     "hi": {
-      "n": 262,
+      "n": 1807,
       "speed": [
-        106.5,
-        106.5
+        107.2,
+        107.2
       ],
       "again": [
-        47,
-        47
+        319,
+        319
       ]
     },
     "early": {
-      "n": 181,
+      "n": 1231,
       "speed": [
-        100.1,
-        101.2
+        95.8,
+        97
       ],
       "again": [
-        38,
-        31
+        267,
+        217
       ]
     },
     "native": {
-      "n": 281,
+      "n": 1931,
       "speed": [
-        106.2,
-        112.5
+        107.1,
+        110.8
       ],
       "again": [
-        42,
-        52
+        315,
+        352
       ]
     }
   },
@@ -586,62 +586,170 @@
   "context": {
     "all": {
       "d250": {
-        "count": 19141,
-        "median": 2.48,
-        "within2": 8254,
-        "within4": 12444
+        "count": 147184,
+        "median": 2.43,
+        "within2": 64533,
+        "within4": 96150
       },
       "d125": {
-        "count": 19141,
-        "median": 1.54,
-        "within2": 11041,
-        "within4": 14543
+        "count": 147184,
+        "median": 1.5,
+        "within2": 85703,
+        "within4": 112062
       }
     },
     "contact": {
       "d250": {
-        "count": 4200,
-        "median": 2.29,
-        "within2": 1926,
-        "within4": 2841
+        "count": 31518,
+        "median": 2.31,
+        "within2": 14313,
+        "within4": 21514
       },
       "d125": {
-        "count": 4200,
-        "median": 1.65,
-        "within2": 2351,
-        "within4": 3210
+        "count": 31518,
+        "median": 1.63,
+        "within2": 17795,
+        "within4": 24179
       }
     },
     "rest": {
       "d250": {
-        "count": 14941,
-        "median": 2.54,
-        "within2": 6328,
-        "within4": 9603
+        "count": 115666,
+        "median": 2.48,
+        "within2": 50220,
+        "within4": 74636
       },
       "d125": {
-        "count": 14941,
-        "median": 1.52,
-        "within2": 8690,
-        "within4": 11333
+        "count": 115666,
+        "median": 1.47,
+        "within2": 67908,
+        "within4": 87883
       }
     }
+  },
+  "pilot": {
+    "recordings": 40,
+    "rounds": 862,
+    "n": 297,
+    "files": 40,
+    "speed": [
+      75.2,
+      106.9,
+      136.4
+    ],
+    "ms": [
+      125,
+      218.8,
+      375
+    ],
+    "straight": 96.4,
+    "again": 48,
+    "percent": 16.2,
+    "events": 4200,
+    "within4": 2841,
+    "uncertainty": [
+      {
+        "metric": "vmax",
+        "low": 102.66,
+        "high": 113.64
+      },
+      {
+        "metric": "ms",
+        "low": 187.5,
+        "high": 281.25
+      },
+      {
+        "metric": "againPct",
+        "low": 12.59,
+        "high": 19.49
+      },
+      {
+        "metric": "within4Pct",
+        "low": 66.42,
+        "high": 68.89
+      }
+    ]
+  },
+  "additional": {
+    "recordings": 278,
+    "rounds": 5646,
+    "n": 1790,
+    "files": 276,
+    "speed": [
+      76.8,
+      106.7,
+      136.6
+    ],
+    "ms": [
+      125,
+      218.8,
+      375
+    ],
+    "straight": 97.4,
+    "again": 304,
+    "percent": 17,
+    "events": 27318,
+    "within4": 18673,
+    "uncertainty": [
+      {
+        "metric": "vmax",
+        "low": 103.51,
+        "high": 109.22
+      },
+      {
+        "metric": "ms",
+        "low": 218.75,
+        "high": 250
+      },
+      {
+        "metric": "againPct",
+        "low": 15.47,
+        "high": 18.61
+      },
+      {
+        "metric": "within4Pct",
+        "low": 67.76,
+        "high": 68.95
+      }
+    ]
   },
   "uncertainty": [
     {
       "metric": "vmax",
-      "low": 102.66,
-      "high": 113.64
+      "low": 103.66,
+      "high": 109.19
     },
     {
       "metric": "ms",
-      "low": 187.5,
-      "high": 281.25
+      "low": 218.75,
+      "high": 250
     },
     {
       "metric": "againPct",
-      "low": 12.59,
-      "high": 19.49
+      "low": 15.36,
+      "high": 18.26
+    },
+    {
+      "metric": "within4Pct",
+      "low": 67.71,
+      "high": 68.8
     }
-  ]
+  ],
+  "native64": {
+    "n": 2199,
+    "files": 317,
+    "speed": [
+      81,
+      115.7,
+      150.1
+    ],
+    "ms": [
+      109.4,
+      203.1,
+      359.4
+    ],
+    "straight": 97.3,
+    "again": 388,
+    "percent": 17.6
+  }
 }

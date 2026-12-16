@@ -50,11 +50,18 @@ def extract(item):
             db.sql('select count(*) from starts').fetchone()[0],len(rows)]
     return counts,rows
 
-manifest=json.loads(Path('data/sources.json').read_text())
-with gzip.GzipFile('data/hf.jsonl.gz','wb',mtime=0) as out:
-    for item in manifest:
-        counts,rows=extract(item)
-        print(item['id'],counts,flush=True)
-        assert rows
-        out.write((json.dumps(dict(id=item['id'],map=item['map'],counts=counts,rows=rows),
-                   separators=(',',':'),allow_nan=False)+'\n').encode())
+def block(item):
+    counts,rows=extract(item)
+    print(item['id'],counts,flush=True)
+    assert rows
+    return (json.dumps(dict(id=item['id'],map=item['map'],counts=counts,rows=rows),
+            separators=(',',':'),allow_nan=False)+'\n').encode()
+
+if __name__=='__main__':
+    manifest=json.loads(Path('data/sources.json').read_text())
+    target=Path('data/hf.jsonl.gz')
+    tmp=target.with_suffix('.tmp')
+    with tmp.open('wb') as raw, gzip.GzipFile(filename='',fileobj=raw,mode='wb',mtime=0,compresslevel=6) as out:
+        for item in manifest:
+            out.write(block(item))
+    tmp.replace(target)

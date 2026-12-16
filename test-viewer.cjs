@@ -52,6 +52,19 @@ const assert = require("node:assert/strict");
     console.log(await names(), errors);
     assert.equal(await page.locator("svg").count(), 2);
     assert.match((await names())[0], /NiKo/);
+    const summary = require("./summary.json");
+    const source = page.getByLabel("來源", { exact: true }).first();
+    for (const [id, n] of [
+      ["pilot", summary.pilot.n],
+      ["extra", summary.additional.n],
+      ["hf", summary.hf.contact.n],
+    ]) {
+      await source.selectOption(id);
+      assert.equal(
+        await page.locator(".count").first().innerText(),
+        "1 / " + n,
+      );
+    }
     await page.click("#pair2");
     assert.ok((await names()).every((x) => x.includes("s1mple")));
     await page.click("#pair3");

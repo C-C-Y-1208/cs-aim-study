@@ -43,27 +43,46 @@ function snapshot(hf) {
     },
   };
 }
-// Draw five complete replay files with replacement within each map.
-function uncertainty(focus) {
-  const groups = Object.values(Object.groupBy(focus, (x) => x.map)).map((g) =>
-    Object.values(Object.groupBy(g, (x) => x.id)),
+// Keep all recordings (including those with zero selected turns) in their map.
+function uncertainty(focus, sources, context) {
+  const turns = Object.groupBy(focus, (x) => x.id);
+  const totals = new Map(
+    sources.map((s) => [s.id, { rows: turns[s.id] ?? [], n: 0, close: 0 }]),
   );
-  if (groups.length !== 8 || groups.some((g) => g.length !== 5))
-    throw Error("check strata");
+  for (const x of context)
+    if (x.hit && totals.has(x.id)) {
+      const s = totals.get(x.id);
+      s.n++;
+      if (x.d250 <= 4) s.close++;
+    }
+  const groups = Object.values(Object.groupBy(sources, (s) => s.map)).map((g) =>
+    Object.keys(Object.groupBy(g, (s) => s.id)).map((id) => totals.get(id)),
+  );
+  if (groups.length !== 8) throw Error("check strata");
   let seed = 20261216;
-  const draw = () => {
+  const draw = (size) => {
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
-    return Math.floor((seed / 2 ** 32) * 5);
+    return Math.floor((seed / 2 ** 32) * size);
   };
   const trials = Array.from({ length: 2000 }, () => {
-    const a = groups.flatMap((g) => g.flatMap(() => g[draw()]));
+    const a = [];
+    let close = 0,
+      n = 0;
+    for (const g of groups)
+      for (let i = 0; i < g.length; i++) {
+        const s = g[draw(g.length)];
+        a.push(...s.rows);
+        close += s.close;
+        n += s.n;
+      }
     return [
       median(a.map((x) => x.vmax)),
       median(a.map((x) => x.ms)),
       (100 * a.filter((x) => x.reaccel).length) / a.length,
+      (100 * close) / n,
     ];
   });
-  return ["vmax", "ms", "againPct"].map((metric, i) => {
+  return ["vmax", "ms", "againPct", "within4Pct"].map((metric, i) => {
     const a = trials.map((x) => x[i]).sort((a, b) => a - b);
     return { metric, low: round(a[49]), high: round(a[1949]) };
   });

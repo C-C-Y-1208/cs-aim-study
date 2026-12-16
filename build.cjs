@@ -2,7 +2,7 @@
 const fs = require("node:fs"),
   z = require("node:zlib"),
   assert = require("node:assert/strict");
-const { rad, profile } = require("./motion.cjs"),
+const { rad, profile, burst } = require("./motion.cjs"),
   app = require("./control.cjs");
 process.chdir(__dirname);
 const read = (f) =>
@@ -22,7 +22,7 @@ assert.equal(
     ...sources.map((x) => x.demo_sha256),
     ...require("./data/legacy-sources.json").map((x) => x.sha256),
   ]).size,
-  53,
+  sources.length + 13,
 );
 const out = (file, text) =>
   fs.writeFileSync(file, text.replaceAll("\r\n", "\n"));
@@ -40,7 +40,24 @@ const csv = (file, rows) =>
   );
 const near = (x) => x.distance >= 8 && x.distance <= 12;
 const rows = [];
+const native64 = [];
 function collect(source, d, player, round, tick, contact, angles, rate) {
+  if (source === "hf" && contact) {
+    const v = burst(angles, 0, 64);
+    if (v && near(v))
+      native64.push({
+        id: d.id,
+        map: d.map,
+        round,
+        player,
+        tick,
+        distance: v.distance,
+        vmax: v.vmax,
+        ms: v.ms,
+        eff: v.eff,
+        reaccel: v.reaccel,
+      });
+  }
   const m = profile(angles, 0, rate);
   if (!m) return;
   const {
@@ -217,7 +234,47 @@ const summary = {
 const { snapshot, uncertainty } = require("./context.cjs");
 const context = snapshot(hf);
 summary.context = context.summary;
-summary.uncertainty = uncertainty(focus);
+const pilotIds = new Set(
+  Object.values(Object.groupBy(sources, (s) => s.map)).flatMap((g) =>
+    g
+      .toSorted((a, b) => a.demo_sha256.localeCompare(b.demo_sha256))
+      .slice(0, 5)
+      .map((s) => s.id),
+  ),
+);
+assert.equal(pilotIds.size, 40);
+function compare(group) {
+  const ids = new Set(group.map((s) => s.id));
+  const g = focus.filter((x) => ids.has(x.id));
+  const hit = context.all.filter((x) => x.hit && ids.has(x.id));
+  return {
+    recordings: group.length,
+    rounds: group.reduce((n, s) => n + s.rounds, 0),
+    ...stats(g),
+    events: hit.length,
+    within4: hit.filter((x) => x.d250 <= 4).length,
+    uncertainty: uncertainty(g, group, hit),
+  };
+}
+summary.pilot = compare(sources.filter((s) => pilotIds.has(s.id)));
+summary.additional = compare(sources.filter((s) => !pilotIds.has(s.id)));
+summary.uncertainty = uncertainty(focus, sources, context.all);
+summary.native64 = stats(native64);
+csv("native64.csv", native64);
+csv(
+  "recordings.csv",
+  sources.map((s) => {
+    const g = focus.filter((x) => x.id === s.id);
+    return {
+      id: s.id,
+      map: s.map,
+      set: pilotIds.has(s.id) ? "pilot" : "additional",
+      rounds: s.rounds,
+      turns: g.length,
+      again: g.filter((x) => x.reaccel).length,
+    };
+  }),
+);
 csv("orientation.csv", context.all);
 out("summary.json", JSON.stringify(summary, null, 2) + "\n");
 csv(
@@ -266,6 +323,7 @@ out(
   "index.html",
   fs
     .readFileSync("viewer.html", "utf8")
+    .replace('"__PILOT_IDS__"', () => JSON.stringify([...pilotIds]))
     .replace('"__CLIP_DATA__"', () => JSON.stringify(clips))
     .replace('"__TRAJECTORY_DATA__"', () =>
       JSON.stringify(

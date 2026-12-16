@@ -26,9 +26,9 @@ if __name__=='__main__':
     meta=fetch('metadata/matches.parquet')
     rows=duckdb.execute("""select map,match_id,demo_sha256,num_rounds from read_parquet(?)
         join read_parquet(?) as release using(match_id,demo_sha256)
-        qualify row_number() over(partition by map order by demo_sha256)<=5
         order by map,match_id""",[str(index),str(meta)]).fetchall()
-    assert len(rows)==40 and len(set(r[2] for r in rows))==40
+    assert len(rows)==318 and len(set(r[2] for r in rows))==318
+    assert sum(r[3] for r in rows)==6508
     def pull(row):
         m,i,sha,n=row
         item=dict(map=m,id=i,demo_sha256=sha,rounds=n)
@@ -37,9 +37,11 @@ if __name__=='__main__':
             item[key]=hashlib.sha256(fetch(name).read_bytes()).hexdigest()
         print(i,flush=True)
         return item
-    with ThreadPoolExecutor(4) as pool:
+    with ThreadPoolExecutor(8) as pool:
         manifest=list(pool.map(pull,rows))
     dest=Path('data/sources.json')
     dest.parent.mkdir(exist_ok=True)
-    if dest.exists():assert json.loads(dest.read_text())==manifest
-    else:dest.write_text(json.dumps(manifest,indent=2)+'\n')
+    if dest.exists():
+        previous=json.loads(dest.read_text())
+        assert all(row in manifest for row in previous)
+    dest.write_text(json.dumps(manifest,indent=2)+'\n')

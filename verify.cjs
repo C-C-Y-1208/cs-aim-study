@@ -7,6 +7,8 @@ process.chdir(__dirname);
 const outputs = [
   "summary.json",
   "segments.csv",
+  "recordings.csv",
+  "native64.csv",
   "orientation.csv",
   "sampling.csv",
   "index.html",
@@ -21,18 +23,42 @@ assert.deepEqual(
   "Results differ. Inspect git diff.",
 );
 const s = require("./summary.json");
-assert.deepEqual(s.flow, [126007, 19174, 19141]);
+assert.equal(s.rounds, 6508);
+assert.deepEqual(s.flow,[964257,147490,147184]);
+assert.deepEqual([s.hf.all.n,s.hf.mid.n,s.hf.contact.n,s.hf.contact.again,s.native64.n],[35778,9572,2087,352,2199]);
+assert.equal(s.context.contact.d250.within4,21514);
+assert.equal(require("./data/sources.json").length, 318);
+assert.equal(s.pilot.recordings, 40);
+assert.equal(s.additional.recordings, 278);
+assert.equal(s.pilot.n + s.additional.n, s.hf.contact.n);
+assert.equal(s.pilot.again + s.additional.again, s.hf.contact.again);
+assert.equal(
+  s.pilot.events + s.additional.events,
+  s.context.contact.d250.count,
+);
+assert.equal(
+  s.pilot.within4 + s.additional.within4,
+  s.context.contact.d250.within4,
+);
+assert.equal(s.flow[2], s.context.all.d250.count);
 assert.deepEqual(
-  [s.hf.all.n, s.hf.mid.n, s.hf.contact.n, s.hf.contact.again],
-  [4679, 1302, 297, 48],
+  s.pilot.uncertainty.slice(0, 3).map((x) => [x.low, x.high]),
+  [
+    [102.66, 113.64],
+    [187.5, 281.25],
+    [12.59, 19.49],
+  ],
+);
+assert.deepEqual(
+  [s.pilot.rounds, s.pilot.n, s.pilot.again, s.pilot.events, s.pilot.within4],
+  [862, 297, 48, 4200, 2841],
 );
 assert.equal(s.sampling.original, 135);
-assert.equal(s.context.contact.d250.count, 4200);
-assert.equal(s.context.contact.d250.within4, 2841);
 assert.equal(
-  s.hf.byAngle.reduce((a, g) => a + g.n, 0),
-  1050,
+  Object.values(s.hf.maps).reduce((n, x) => n + x.n, 0),
+  s.hf.contact.n,
 );
+assert.equal(s.hf.byAngle[1].n, s.hf.contact.n);
 assert(
   Math.abs(
     delta({ yaw: 179 * rad, pitch: 0 }, { yaw: -179 * rad, pitch: 0 }) - 2,
@@ -47,10 +73,12 @@ assert.equal(burst(mock, 0).distance, 10);
 assert.equal(burst(mock.slice(1), 0), null);
 const src = fs.readFileSync("index.html", "utf8");
 assert(!src.includes("__TRAJECTORY_DATA__") && !src.includes("__CLIP_DATA__"));
-assert.equal(src.split("data:image/jpeg;base64,").length - 1,102);
+assert.equal(src.split("data:image/jpeg;base64,").length - 1, 102);
 for (const [name, n] of [
-  ["segments", 6728],
-  ["orientation", 19141],
+  ["segments", s.hf.all.n + s.demo.all.n],
+  ["orientation", s.flow[2]],
+  ["native64", s.native64.n],
+  ["recordings", 318],
   ["sampling", 593],
 ])
   assert.equal(
