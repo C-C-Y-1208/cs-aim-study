@@ -80,7 +80,7 @@ function features(p) {
 
 // A time-locked profile. Locate the largest 31.25 ms displacement in
 // the final 375 ms. Search backward to the most recent quiet interval.
-function burst(a, t, hz = 32, frac = 0.2, off = 0) {
+function burst(a, t, hz, frac = 0.2, off = 0) {
   const dt = 1000 / hz,
     count = Math.round(500 / dt),
     width = Math.round(31.25 / dt);
@@ -129,32 +129,25 @@ function burst(a, t, hz = 32, frac = 0.2, off = 0) {
   }
   return {
     ...m,
-    ms: r(end.ms),
+    ms: end.ms,
     vmax: r(vmax),
     lag: r((count - peak + width / 2) * dt),
     reaccel,
     after: first ? r(after, 3) : null,
     path:
-      hz === 32 && frac === 0.2 && off === 0
-        ? p.map((q) => [
-            r(q.ms - end.ms, 3),
-            r(
-              (Math.atan2(
-                Math.sin(q.yaw - end.yaw),
-                Math.cos(q.yaw - end.yaw),
-              ) *
-                Math.cos(end.pitch)) /
-                rad,
-              4,
-            ),
-            r((q.pitch - end.pitch) / rad, 4),
+      hz >= 64 && frac === 0.2 && off === 0
+        ? p.map((q, i) => [
+            q.ms - end.ms,
+            r(q.yaw / rad, 5),
+            r(q.pitch / rad, 5),
+            r(speed[start + i]),
           ])
         : undefined,
   };
 }
 function profile(a, t, hz) {
-  if (hz < 32) return null;
-  const main = burst(a, t);
+  if (![64, 128].includes(hz)) return null;
+  const main = burst(a, t, hz);
   if (!main) return null;
   const v = (x) =>
     x
@@ -162,10 +155,10 @@ function profile(a, t, hz) {
       : null;
   return {
     ...main,
-    early: v(burst(a, t, 32, 0.2, 31.25)),
-    lo: v(burst(a, t, 32, 0.1)),
-    hi: v(burst(a, t, 32, 0.3)),
-    native: v(burst(a, t, hz)),
+    early: v(burst(a, t, hz, 0.2, 31.25)),
+    lo: v(burst(a, t, hz, 0.1)),
+    hi: v(burst(a, t, hz, 0.3)),
+    coarse: v(burst(a, t, 32)),
   };
 }
 

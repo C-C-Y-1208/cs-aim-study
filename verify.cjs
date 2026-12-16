@@ -24,9 +24,12 @@ assert.deepEqual(
 );
 const s = require("./summary.json");
 assert.equal(s.rounds, 6508);
-assert.deepEqual(s.flow,[964257,147490,147184]);
-assert.deepEqual([s.hf.all.n,s.hf.mid.n,s.hf.contact.n,s.hf.contact.again,s.native64.n],[35778,9572,2087,352,2199]);
-assert.equal(s.context.contact.d250.within4,21514);
+assert.deepEqual(s.flow, [964257, 147490, 147184]);
+assert.deepEqual(
+  [s.hf.all.n, s.hf.mid.n, s.hf.contact.n, s.hf.contact.again, s.native64.n],
+  [38104, 10050, 2199, 388, 2199],
+);
+assert.equal(s.context.contact.d250.within4, 21514);
 assert.equal(require("./data/sources.json").length, 318);
 assert.equal(s.pilot.recordings, 40);
 assert.equal(s.additional.recordings, 278);
@@ -44,14 +47,14 @@ assert.equal(s.flow[2], s.context.all.d250.count);
 assert.deepEqual(
   s.pilot.uncertainty.slice(0, 3).map((x) => [x.low, x.high]),
   [
-    [102.66, 113.64],
-    [187.5, 281.25],
-    [12.59, 19.49],
+    [110.18, 122.39],
+    [156.25, 218.75],
+    [14.52, 22.01],
   ],
 );
 assert.deepEqual(
   [s.pilot.rounds, s.pilot.n, s.pilot.again, s.pilot.events, s.pilot.within4],
-  [862, 297, 48, 4200, 2841],
+  [862, 317, 58, 4200, 2841],
 );
 assert.equal(s.sampling.original, 135);
 assert.equal(
@@ -64,13 +67,21 @@ assert(
     delta({ yaw: 179 * rad, pitch: 0 }, { yaw: -179 * rad, pitch: 0 }) - 2,
   ) < 1e-7,
 );
-const mock = Array.from({ length: 17 }, (_, i) => ({
-  ms: (i - 16) * 31.25,
-  yaw: Math.min(10, Math.max(0, (i - 12) * 3)) * rad,
-  pitch: 0,
-}));
-assert.equal(burst(mock, 0).distance, 10);
-assert.equal(burst(mock.slice(1), 0), null);
+assert.deepEqual([s.demoRates[64].n, s.demoRates[128].n], [286, 912]);
+for (const rate of [64, 128]) {
+  const n = rate / 2,
+    dt = 1000 / rate;
+  const mock = Array.from({ length: n + 1 }, (_, i) => ({
+    ms: (i - n) * dt,
+    yaw: Math.min(10, Math.max(0, ((i - n) * dt + 125) * 0.096)) * rad,
+    pitch: 0,
+  }));
+  const m = burst(mock, 0, rate);
+  assert.equal(m.distance, 10);
+  assert.equal(m.path.length, m.ms / dt + 1);
+  assert.equal(m.vmax, 96);
+  assert.equal(burst(mock.slice(1), 0, rate), null);
+}
 const src = fs.readFileSync("index.html", "utf8");
 assert(!src.includes("__TRAJECTORY_DATA__") && !src.includes("__CLIP_DATA__"));
 assert.equal(src.split("data:image/jpeg;base64,").length - 1, 102);

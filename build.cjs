@@ -71,17 +71,20 @@ function collect(source, d, player, round, tick, contact, angles, rate) {
     lo,
     hi,
     early,
-    native,
+    coarse,
   } = m;
   assert(
     path.length >= 4 &&
-      path.at(-1).every((v) => v === 0) &&
+      path.every(
+        (v, i) => v[0] === (i * 1000) / rate - ms && v.every(Number.isFinite),
+      ) &&
       eff <= 1.0001 &&
       distance >= 4 &&
       distance <= 20,
   );
   rows.push({
     source,
+    rate,
     id: d.id,
     map: d.map.slice(3),
     player,
@@ -98,7 +101,7 @@ function collect(source, d, player, round, tick, contact, angles, rate) {
     lo,
     hi,
     early,
-    native,
+    coarse,
   });
 }
 for (const d of old)
@@ -183,17 +186,10 @@ for (const source of ["demo", "hf"]) {
     ),
   };
 }
-assert.deepEqual(
-  [
-    statsBySource.demo.all.n,
-    statsBySource.demo.mid.n,
-    statsBySource.demo.contact.n,
-  ],
-  [2049, 582, 107],
-);
+
 const checks = {};
 const focus = rows.filter((x) => x.source === "hf" && near(x) && x.contact);
-for (const k of ["lo", "hi", "early", "native"]) {
+for (const k of ["lo", "hi", "early", "coarse"]) {
   const g = focus.filter((x) => x[k] && near(x[k]));
   const pair = (f) => [fmt(med(g, (x) => f(x))), fmt(med(g, (x) => f(x[k])))];
   checks[k] = {
@@ -228,6 +224,12 @@ const summary = {
   rounds: sources.reduce((n, s) => n + s.rounds, 0),
   flow: [0, 1, 2].map((i) => hf.reduce((n, x) => n + x.counts[i], 0)),
   ...statsBySource,
+  demoRates: Object.fromEntries(
+    [64, 128].map((rate) => [
+      rate,
+      stats(rows.filter((x) => x.source === "demo" && x.rate === rate)),
+    ]),
+  ),
   checks,
   sampling,
 };
@@ -260,6 +262,7 @@ summary.pilot = compare(sources.filter((s) => pilotIds.has(s.id)));
 summary.additional = compare(sources.filter((s) => !pilotIds.has(s.id)));
 summary.uncertainty = uncertainty(focus, sources, context.all);
 summary.native64 = stats(native64);
+assert.deepEqual(summary.native64, summary.hf.contact);
 csv("native64.csv", native64);
 csv(
   "recordings.csv",
@@ -279,7 +282,7 @@ csv("orientation.csv", context.all);
 out("summary.json", JSON.stringify(summary, null, 2) + "\n");
 csv(
   "segments.csv",
-  rows.map(({ path, lo, hi, early, native, ...row }) => row),
+  rows.map(({ path, lo, hi, early, coarse, ...row }) => row),
 );
 csv(
   "sampling.csv",
@@ -316,7 +319,7 @@ const clips = require("./frames/camera.json").map(({ tick, track }) => {
     );
     return "data:image/jpeg;base64," + img.toString("base64");
   });
-  assert(row.ms <= 500);
+  assert(row.ms <= 500 && row.rate === 64);
   return { tick, track, frames };
 });
 out(
@@ -327,7 +330,11 @@ out(
     .replace('"__CLIP_DATA__"', () => JSON.stringify(clips))
     .replace('"__TRAJECTORY_DATA__"', () =>
       JSON.stringify(
-        rows.map(({ lo, hi, early, native, ...r }) => r),
-      ).replaceAll("<", "\\u003c"),
+        z
+          .gzipSync(
+            JSON.stringify(rows.map(({ lo, hi, early, coarse, ...r }) => r)),
+          )
+          .toString("base64"),
+      ),
     ),
 );

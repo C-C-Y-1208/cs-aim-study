@@ -1,6 +1,7 @@
+from media import get_clip
 """Fetch only indexed POV clips. Export short synchronized sequences and view directions."""
-from download import BASE,fetch,cache
-import subprocess,duckdb as db,requests,hashlib,json,math,csv
+from download import fetch
+import subprocess,duckdb as db,hashlib,json,math,csv
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 match='0312516b8d'
@@ -18,18 +19,6 @@ def clip_info(t):
     key=f"match_{match}__r{int(r['round']):03d}_p{int(r['player'][1:]):02d}"
     path,start,n=db.execute("select shard_path,byte_offset,byte_length from members where member='rgb.mp4' and sample_key=?",[key]).fetchone()
     return key,path,start,n
-
-def get_clip(info):
-    key,path,start,n=info
-    dest=cache/(key+'.mp4')
-    if not dest.exists():
-        headers={'Range':f'bytes={start}-{start+n-1}'}
-        with requests.get(BASE+path,headers=headers,stream=True,timeout=100) as res:
-            assert res.status_code==206 and res.headers['Content-Range'].startswith(f'bytes {start}-{start+n-1}/'),(res.status_code,res.headers.get('Content-Range'))
-            assert len(res.content)==n and res.content[4:8]==b'ftyp'
-            dest.write_bytes(res.content)
-    assert dest.stat().st_size==n
-    return dest
 
 infos=[clip_info(t) for t in cases]
 records=[]

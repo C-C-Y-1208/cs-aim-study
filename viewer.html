@@ -2,824 +2,688 @@
 <html lang="zh-Hant">
   <meta charset="utf-8" /><meta
     name="viewport"
-    content="width=device-width,initial-scale=1"
+    content="width=device-width, initial-scale=1"
   />
-  <title>CS2 · 瞄準回放</title>
+  <title>CS ／ 瞄準回放</title>
   <style>
     * {
       box-sizing: border-box;
     }
     body {
-      margin: 0;
-      background: #f6f4ed;
-      color: #162e33;
+      background: #0b1419;
+      color: #eef5f5;
       font:
-        16px/1.6 system-ui,
+        14px/1.5 system-ui,
         "Microsoft JhengHei",
         sans-serif;
-    }
-    main {
-      width: min(1130px, 94%);
-      margin: 26px auto;
+      margin: 0 auto;
+      padding: 24px;
+      max-width: 1540px;
+      font-variant-numeric: tabular-nums;
     }
     header,
-    .line,
-    nav,
-    .control {
+    .bar,
+    .row,
+    .series,
+    footer {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
     }
-    header {
-      border-top: 4px solid;
-      padding-top: 14px;
-    }
-    h1 {
-      font-size: clamp(28px, 4vw, 44px);
-      margin: 0;
-      letter-spacing: 0.04em;
-    }
-    p {
-      margin: 5px 0 14px;
-    }
-    small,
-    label,
+    header,
     footer {
-      color: #4f6163;
-      font-size: 14px;
-    }
-    b {
-      font-variant-numeric: tabular-nums;
-    }
-    button,
-    select,
-    input {
-      font: inherit;
-      cursor: pointer;
-      color: inherit;
-      max-width: 100%;
-    }
-    button,
-    select {
-      padding: 6px 10px;
-      border: 1px solid #b4beb8;
-      border-radius: 6px;
-      background: #fff;
-    }
-    button:hover,
-    button:focus-visible {
-      background: #ddeee9;
-    }
-    nav {
-      justify-content: flex-start;
-      margin: 18px 0;
-    }
-    nav button {
-      font-size: 14px;
-    }
-    .pair {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-    .panel {
-      min-width: 0;
-      border-top: 4px solid var(--ink);
-      padding: 14px;
-      background: white;
-    }
-    .panel strong {
-      color: var(--ink);
-    }
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 10px 0;
-    }
-    .filters select,
-    .filters input {
-      font-size: 14px;
-      padding: 5px;
-      min-width: 0;
-      flex: auto;
-    }
-    .filters input {
-      width: 96px;
-      border: 1px solid #b4beb8;
-      border-radius: 6px;
-    }
-    .detail {
-      font: 13px/1.5 monospace;
-      overflow-wrap: anywhere;
-      min-height: 40px;
-    }
-    svg {
-      width: 100%;
-      display: block;
-    }
-    figure {
-      margin: 14px 0;
-      background: #122c34;
-      color: white;
-      padding: 16px;
-      border-radius: 8px;
-    }
-    .control input {
-      flex: 1;
-      min-width: 100px;
-      accent-color: #d5f87a;
-    }
-    .control button {
-      background: #d5f87a;
-      color: #152e34;
-      border: 0;
-      font-weight: bold;
-    }
-    .legend {
-      font-size: 14px;
-      color: #bfd3d4;
-    }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
-      margin: 8px 0;
-    }
-    .stats b {
-      display: block;
-      font-size: clamp(14px, 1.7vw, 21px);
-      color: var(--ink);
-    }
-    .stats small {
-      font-size: 12px;
-    }
-    .note {
-      background: #e4ece6;
-      padding: 14px 18px;
-      margin: 16px 0;
-    }
-    a {
-      color: #075c61;
-    }
-    @media (max-width: 740px) {
-      .pair {
-        grid-template-columns: 1fr;
-      }
-      .panel {
-        padding: 10px;
-      }
-      figure {
-        padding: 10px;
-      }
-      .filters input {
-        width: 75px;
-      }
-      main {
-        margin: 15px auto;
-      }
-      button {
-        font-size: 14px;
-      }
-    }
-    body {
-      background: #f4f3ed;
-    }
-    main {
-      max-width: 1190px;
-      margin: 14px auto;
-      width: 95%;
-    }
-    header {
-      padding-top: 8px;
-      margin-bottom: 14px;
+      justify-content: space-between;
     }
     h1 {
       font-size: 23px;
+      margin: 0;
+      letter-spacing: 1px;
     }
-    h1 span {
-      color: #98a49f;
+    small,
+    footer,
+    .muted {
+      color: #9db0b9;
+      font-size: 13px;
     }
-    #theater {
+    select,
+    button,
+    input {
+      color: inherit;
+      background: #192830;
+      font: inherit;
+      accent-color: #c7ef75;
+      min-width: 0;
+      border: 1px solid #324650;
+      border-radius: 7px;
+      padding: 6px 9px;
+      cursor: pointer;
+    }
+    button:hover,
+    select:hover {
+      border-color: #9db0b9;
+    }
+    input[type="search"] {
+      cursor: text;
+      width: 145px;
+    }
+    #play {
+      background: #cff57c;
+      color: #142510;
+      font-weight: bold;
+      min-width: 72px;
+    }
+    .pair {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 206px;
-      gap: 10px;
-      background: #10252a;
-      padding: 12px;
-      border-radius: 9px;
-      color: #faf9ee;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 18px 0 14px;
     }
-    #stage {
-      position: relative;
-      align-self: center;
+    article {
+      --ink: #48e5db;
+      min-width: 0;
+      background: #101f26;
+      border-radius: 12px;
       overflow: hidden;
-      border-radius: 5px;
+      border: 1px solid #243740;
+    }
+    article + article {
+      --ink: #ffab61;
+    }
+    b,
+    .read {
+      color: var(--ink);
+    }
+    b {
+      font-size: 18px;
+    }
+    .row {
+      padding: 11px 14px;
+      gap: 8px;
+    }
+    .row span:last-child {
+      margin-left: auto;
+    }
+    .grow {
+      flex: 1;
+    }
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 0 14px;
+    }
+    .filters > * {
+      flex: auto;
+      font-size: 13px;
+      padding: 5px;
+    }
+    .stage {
+      position: relative;
+      background: #0a151b;
+    }
+    .stage div {
+      position: absolute;
+      left: 10px;
+      top: 9px;
+      color: #fff;
+      background: #071215ca;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 12px;
+    }
+    .stage div:empty {
+      display: none;
     }
     canvas {
       display: block;
       width: 100%;
-      aspect-ratio: 16/9;
     }
-    #frameTag {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      padding: 4px 10px;
-      border-radius: 5px;
-      background: #08191bcb;
-      font: 13px/1.6 monospace;
+    .plot {
+      height: 112px;
     }
-    #clips {
-      height: 100%;
-      display: grid;
-      grid-template-rows: repeat(6, 1fr);
-      gap: 5px;
+    .bar {
+      padding: 12px;
+      background: #14232b;
+      border-radius: 10px;
     }
-    #clips button {
-      display: flex;
-      align-items: center;
-      text-align: left;
-      gap: 8px;
-      border: 1px solid transparent;
-      background: #1e393e;
-      color: #eefff8;
-      padding: 4px 6px;
-      font-size: 14px;
-    }
-    #clips img {
-      width: 47%;
-      aspect-ratio: 16/9;
-      object-fit: cover;
-      border-radius: 3px;
-    }
-    #clips button[aria-pressed="true"] {
-      border-color: #a6f2a5;
-      background: #285351;
-    }
-    #clips small {
-      color: #c3d8d7;
-      font-size: 12px;
-      display: block;
-    }
-    #opts {
-      display: flex;
-      align-items: center;
-      justify-content: space-around;
-    }
-    #opts label {
-      color: #e0efec;
-    }
-    #opts input {
-      accent-color: #bafa88;
-    }
-    #timeTag {
-      font: 14px monospace;
-      width: 82px;
+    output {
+      min-width: 82px;
       text-align: right;
     }
-    #pace {
-      background: #244145;
-      border: 0;
+    #time {
+      padding: 0;
+      flex: 1;
     }
-    #prev,
-    #next {
-      font-size: 23px;
-      line-height: 1.1;
-      background: #244145;
-      color: #fff;
-    }
-    summary {
-      cursor: pointer;
-      font-weight: 700;
-      padding: 18px 0;
-    }
-    #total {
-      font-weight: 400;
-      color: #4f6567;
-      font-size: 14px;
+    label {
+      white-space: nowrap;
     }
     footer {
-      font-size: 12px;
-      line-height: 1.8;
-      border-top: 1px solid #c9cfcb;
-      padding-top: 10px;
+      margin: 14px 0;
     }
-    #theater .control {
+    a {
+      color: inherit;
+    }
+    .read {
+      font-weight: 600;
+    }
+    .series {
       gap: 6px;
     }
-    @media (max-width: 880px) {
-      #theater {
-        grid-template-columns: 1fr;
-        gap: 8px;
+    #loading {
+      padding: 20vh 0;
+      text-align: center;
+    }
+    @media (max-width: 820px) {
+      body {
+        padding: 9px;
+        font-size: 12px;
+      }
+      .pair {
+        gap: 6px;
+      }
+      .row,
+      .filters {
+        padding: 6px;
+        gap: 4px;
+      }
+      .row span:last-child {
+        margin: 0;
+      }
+      .series {
+        margin-top: 6px;
+      }
+      .filters > * {
+        width: 44%;
+        font-size: 12px;
+      }
+      .plot {
+        height: 92px;
+      }
+      .row select {
+        width: 60px;
+      }
+      .stage div {
+        font-size: 10px;
+        top: 2px;
+        left: 2px;
+      }
+      .bar {
+        gap: 4px;
         padding: 6px;
       }
-      aside {
-        grid-row: 3;
-      }
-      #clips {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        grid-template-rows: 1fr 1fr;
-      }
-      #clips button {
-        padding: 2px;
-        gap: 3px;
-        font-size: 12px;
-      }
-      #clips small {
-        font-size: 10px;
-      }
-      #frameTag {
-        font-size: 10px;
-        top: 4px;
-        left: 4px;
-      }
       #time {
-        min-width: 38px;
+        flex-basis: 40%;
       }
-      #timeTag {
-        width: 65px;
+      button,
+      select {
+        padding: 4px;
+      }
+      .pair {
+        margin: 8px 0;
+      }
+      .row span {
         font-size: 11px;
       }
-      #theater button,
-      #pace {
-        padding: 4px 6px;
+      small {
+        font-size: 11px;
       }
-      #clips button {
-        padding: 2px;
+    }
+    @supports (grid-template-rows: subgrid) {
+      article {
+        display: grid;
+        grid-row: span 6;
+        grid-template-rows: subgrid;
+        row-gap: 0;
+        grid-template-columns: minmax(0, 1fr);
       }
-      h1 {
-        font-size: 17px;
+    }
+    @media (max-width: 820px) {
+      .filters > * {
+        width: 40%;
       }
-      header small {
-        font-size: 12px;
+      .stage div {
+        max-width: 94%;
       }
     }
   </style>
-  <main>
-    <header>
-      <h1>CS2　<span>／</span>　瞄準回放</h1>
-      <small>Dust II　·　32 FPS</small>
-    </header>
-    <section id="theater">
-      <div id="stage">
-        <canvas
-          width="1280"
-          height="720"
-          id="screen"
-          aria-label="Dust II 第一人稱視角與準星軌跡"
-        ></canvas
-        ><span id="frameTag"></span>
-      </div>
-      <aside><div id="clips"></div></aside>
-      <div class="control">
-        <button id="go">重播</button
-        ><button id="prev" aria-label="上一幀">‹</button
-        ><button id="next" aria-label="下一幀">›</button
-        ><input
-          aria-label="回放進度"
-          id="time"
-          type="range"
-          min="0"
-          max="16"
-          step="1"
-          value="16"
-        /><b id="timeTag"></b
-        ><select id="pace" aria-label="速度">
-          <option value="8">⅛ ×</option>
-          <option value="4" selected>¼ ×</option>
-          <option value="1">1 ×</option>
-        </select>
-      </div>
-      <div id="opts">
-        <label><input type="checkbox" id="trail" checked /> 軌跡</label
-        ><label><input type="checkbox" id="zoom" checked /> 2× 放大</label>
-      </div>
-    </section>
-    <details id="more">
-      <summary>全部軌跡　<span id="total"></span></summary>
-      <nav>
-        <button id="pair1">NiKo × s1mple</button
-        ><button id="pair2">s1mple × 2</button
-        ><button id="pair3">Dust II</button>
-      </nav>
-      <div class="pair" id="filters"></div>
-      <figure>
-        <div class="line">
-          <b>視角路徑　／　單位為度</b
-          ><span class="legend">○ 起點　＋ 事件時的朝向　● 當前位置</span>
-        </div>
-        <div class="pair" id="plots"></div>
-        <div class="control">
-          <button id="play">慢速重播</button
-          ><input
-            type="range"
-            id="scrub"
-            aria-label="相對事件時間"
-            step="31.25"
-            max="0"
-            min="-500"
-            value="0"
-          /><b id="clock">0 ms</b>
-        </div>
-      </figure>
-    </details>
-    <footer>
-      CS2 回放與標記 ·
-      <a
+  <header>
+    <h1>CS　<span class="muted">／</span>　瞄準回放</h1>
+    <div class="series">
+      <button id="dust">Dust II</button><button id="pros">NiKo × s1mple</button
+      ><button id="same">s1mple × 2</button
+      ><label><input id="trail" type="checkbox" checked />軌跡</label
+      ><label><input id="zoom" type="checkbox" checked />2× 放大</label>
+    </div>
+  </header>
+  <div id="loading">載入軌跡…</div>
+  <main class="pair"></main>
+  <div class="bar">
+    <button id="play">重播</button
+    ><button id="prev" aria-label="上一筆">‹</button
+    ><button id="next" aria-label="下一筆">›</button
+    ><input
+      type="range"
+      id="time"
+      aria-label="距離事件時間"
+      min="-500"
+      max="0"
+      value="0"
+      step="15.625"
+    /><output></output
+    ><select id="pace" aria-label="播放速度">
+      <option value="8">⅛ ×</option>
+      <option value="4" selected>¼ ×</option>
+      <option value="1">1 ×</option>
+    </select>
+  </div>
+  <footer>
+    <span id="total"></span
+    ><span
+      >CS2 畫面 32 fps　·　<a
         href="https://huggingface.co/datasets/ArnieRamesh/CounterStrike-Dataset"
-        >Anirudhh Ramesh / CounterStrike-1K</a
-      >
-      ·
-      <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>
-      · 節錄畫格與軌跡疊圖　／　Valve Major 回放存檔 · CS2 POV Archive
-    </footer>
-  </main>
+        >CounterStrike-Dataset</a
+      >　·　Anirudhh Ramesh　·　CC BY-NC 4.0　·　Valve</span
+    >
+  </footer>
+  <template>
+    <article>
+      <div class="row">
+        <b></b
+        ><select class="source grow" aria-label="來源">
+          <option value="clip">內建回放</option>
+          <option value="">全部軌跡</option>
+          <option value="64">64 Hz</option>
+          <option value="128">128 Hz</option>
+          <option value="hf">CS2 · 318 份</option>
+          <option value="pilot">原先 40 份</option>
+          <option value="extra">追加 278 份</option>
+          <option value="demo">具名回放</option></select
+        ><span class="muted count"></span>
+      </div>
+      <div class="filters">
+        <select aria-label="地圖">
+          <option value="">所有地圖</option></select
+        ><select aria-label="轉角">
+          <option value="">4–20°</option>
+          <option>8–12°</option></select
+        ><select aria-label="事件">
+          <option value="">全部事件</option>
+          <option>同刻命中</option></select
+        ><input
+          type="search"
+          placeholder="選手 / tick"
+          aria-label="搜尋選手或 tick"
+        />
+      </div>
+      <div class="row">
+        <button class="back" aria-label="上一段">‹</button
+        ><select class="pick grow" aria-label="片段"></select
+        ><button class="forward" aria-label="下一段">›</button>
+      </div>
+      <div class="stage">
+        <canvas width="1280" height="720"></canvas>
+        <div></div>
+      </div>
+      <div class="row">
+        <span class="read"></span><span class="muted data"></span>
+      </div>
+      <canvas class="plot"></canvas></article
+  ></template>
   <script>
-    const rows = "__TRAJECTORY_DATA__";
-    const original = new Set("__PILOT_IDS__");
-    const el = (id) => document.getElementById(id),
-      colors = ["#52e0ce", "#ffaf68"];
-    el("total").textContent =
-      rows.length.toLocaleString("en-US") + " 段轉向 · 32 Hz";
-    let chosen = [],
-      timer,
-      lists = [[], []];
-    const maps = [...new Set(rows.map((x) => x.map))].sort();
-    function panel(i) {
-      const box = document.createElement("section");
-      box.className = "panel";
-      box.style.setProperty("--ink", i ? "#9f450c" : "#00645e");
-      box.innerHTML =
-        '<div class="line"><strong></strong><span><button aria-label="上一段">←</button> <span class="count"></span> <button aria-label="下一段">→</button></span></div>' +
-        '<div class="filters"><select aria-label="來源"><option value="">全部來源</option><option value="hf">CS2 全部 318 份</option><option value="pilot">原先 40 份</option><option value="extra">追加 278 份</option><option value="demo">具名回放</option></select><select aria-label="地圖"><option value="">所有地圖</option>' +
-        maps.map((m) => "<option>" + m + "</option>").join("") +
-        '</select><select aria-label="距離"><option value="">4–20°</option><option value="mid">8–12°</option></select><select aria-label="事件"><option value="">全部事件</option><option value="hit">同刻命中</option></select><input type="search" aria-label="搜尋選手或 tick" placeholder="選手 / tick"></div><div class="detail"></div><div class="stats"></div>';
-      el("filters").append(box);
-      const plot = document.createElement("div");
-      el("plots").append(plot);
-      const [src, map, band, hit, q] = box.querySelectorAll("select,input");
-      const buttons = box.querySelectorAll("button");
-      const update = (n = 0) => {
-        const list = lists[i];
-        chosen[i] = list.length ? list[(n + list.length) % list.length] : null;
-        const r = chosen[i];
-        for (let b of buttons) b.disabled = list.length < 2;
-        box.querySelector("strong").textContent =
-          (i ? "B　" : "A　") +
-          (r ? r.player + " · " + r.map : "請放寬篩選條件");
-        box.querySelector(".count").textContent =
-          list.indexOf(r) + 1 + " / " + list.length;
-        box.querySelector(".detail").textContent = r
-          ? r.id +
-            " · tick " +
-            r.tick +
-            " · " +
-            (r.contact ? "同刻命中" : "其餘事件") +
-            " · " +
-            (r.reaccel ? "有再次加速" : "未達再加速門檻")
-          : "";
-        box.querySelector(".stats").innerHTML = r
-          ? ["淨轉角", "實際路徑", "峰速 °/s", "耗時 ms"]
-              .map(
-                (k, j) =>
-                  "<div><small>" +
-                  k +
-                  "</small><b>" +
-                  [
-                    r.distance.toFixed(2) + "°",
-                    r.travel.toFixed(2) + "°",
-                    r.vmax.toFixed(1),
-                    Math.round(r.ms),
-                  ][j] +
-                  "</b></div>",
-              )
-              .join("")
-          : "";
-        stop();
-        el("scrub").value = 0;
-        draw();
-      };
-      const filter = () => {
-        lists[i] = rows.filter(
-          (r) =>
-            (!src.value ||
-              src.value === r.source ||
-              (r.source === "hf" &&
-                src.value === (original.has(r.id) ? "pilot" : "extra"))) &&
-            (!map.value || map.value === r.map) &&
-            (!band.value || (r.distance >= 8 && r.distance <= 12)) &&
-            (!hit.value || r.contact) &&
-            (r.player + " " + r.id + " " + r.tick)
-              .toLowerCase()
-              .includes(q.value.trim().toLowerCase()),
-        );
-        update();
-      };
-      for (const c of [src, map, band, hit, q]) c.oninput = filter;
-      buttons.forEach(
-        (b, j) =>
-          (b.onclick = () => update(lists[i].indexOf(chosen[i]) + 2 * j - 1)),
-      );
-      return (tick, dust) => {
-        src.value = dust ? "hf" : "demo";
-        map.value = dust ? "dust2" : "";
-        band.value = "mid";
-        hit.value = "hit";
-        q.value = "";
-        filter();
-        update(dust ? i : lists[i].findIndex((x) => x.tick === tick));
-      };
-    }
-    function draw() {
-      const active = chosen.filter(Boolean),
-        points = active.flatMap((r) => r.path);
-      const scale = Math.min(
-        210 / Math.max(1, ...points.map((p) => Math.abs(p[1]))),
-        128 / Math.max(1, ...points.map((p) => Math.abs(p[2]))),
-      );
-      const maxV = Math.max(1, ...active.map((r) => r.vmax));
-      const slider = el("scrub");
-      slider.min = -Math.max(31.25, ...active.map((r) => r.ms));
-      el("play").disabled = !active.length;
-      const t = +slider.value;
-      el("clock").textContent = t + " ms";
-      for (let i = 0; i < 2; i++) {
-        const plot = el("plots").children[i],
-          r = chosen[i],
-          c = colors[i];
-        if (!r) {
-          plot.innerHTML = "";
-          continue;
-        }
-        const xy = ([_, x, y]) => [240 - x * scale, 153 + y * scale],
-          tx = (u) => 25 + 430 * (1 - u / slider.min);
-        const p = r.path,
-          shown = p.filter((v) => v[0] <= t),
-          last = shown.at(-1);
-        let grid = "";
-        for (let n = -30; n <= 30; n += 5)
-          grid +=
-            '<path d="M' +
-            (240 + n * scale) +
-            " 8v290M10 " +
-            (153 + n * scale) +
-            'h460"/>';
-        let speeds = p
-          .slice(1)
-          .map(([ms, x, y], j) => [
-            tx(ms),
-            413 - (74 * Math.hypot(p[j][1] - x, p[j][2] - y) * 32) / maxV,
-          ]);
-        plot.innerHTML =
-          '<svg viewBox="0 0 480 442" role="img" aria-label="視角與速度"><defs><clipPath id="clip' +
-          i +
-          '"><rect x="10" y="8" width="460" height="290"/></clipPath></defs><g clip-path="url(#clip' +
-          i +
-          ')" stroke="#35535a">' +
-          grid +
-          "</g>" +
-          '<g fill="none" stroke="' +
-          c +
-          '"><polyline opacity=".28" points="' +
-          p.map(xy).join(" ") +
-          '"/><polyline stroke-width="2.7" points="' +
-          shown.map(xy).join(" ") +
-          '"/><circle cx="' +
-          xy(p[0])[0] +
-          '" cy="' +
-          xy(p[0])[1] +
-          '" r="7"/>' +
-          shown
-            .map(
-              (v) =>
-                '<circle cx="' +
-                xy(v)[0] +
-                '" cy="' +
-                xy(v)[1] +
-                '" r="2.8" fill="' +
-                c +
-                '"/>',
-            )
-            .join("") +
-          (last
-            ? '<circle cx="' +
-              xy(last)[0] +
-              '" cy="' +
-              xy(last)[1] +
-              '" r="5" fill="' +
-              c +
-              '"/>'
-            : "") +
-          '<path d="M231 153h18M240 144v18" stroke="white" stroke-width="2"/><path d="M25 413H455" stroke="#6e8b91"/><polyline stroke-width="2.5" points="' +
-          speeds.join(" ") +
-          '"/><path d="M' +
-          tx(t) +
-          ' 334v80" stroke="#e6ffb6"/></g>' +
-          '<g fill="' +
-          c +
-          '" font-size="15"><text x="20" y="26">' +
-          (i ? "B" : "A") +
-          '　格距 5°</text><text x="20" y="325">速度　0–' +
-          Math.ceil(maxV) +
-          ' °/s</text><text x="20" y="433">' +
-          slider.min +
-          ' ms</text><text x="455" y="433" text-anchor="end">0 ms</text></g></svg>';
-      }
-    }
-    function stop() {
-      clearInterval(timer);
-      timer = null;
-      el("play").textContent = "慢速重播";
-    }
-    el("scrub").oninput = () => {
-      stop();
-      draw();
-    };
-    el("play").onclick = () => {
-      if (timer) return stop();
-      const s = el("scrub");
-      if (+s.value === 0) s.value = s.min;
-      draw();
-      el("play").textContent = "暫停";
-      timer = setInterval(() => {
-        s.value = +s.value + 31.25;
-        draw();
-        if (+s.value === 0) stop();
-      }, 175);
-    };
-    const left = panel(0),
-      right = panel(1);
-    el("pair1").onclick = () => {
-      left(145988);
-      right(380510);
-    };
-    el("pair2").onclick = () => {
-      left(380510);
-      right(465614);
-    };
-    el("pair3").onclick = () => {
-      left(0, true);
-      right(0, true);
-    };
-    el("pair1").click();
-    const clips = "__CLIP_DATA__";
-    const ctx = el("screen").getContext("2d"),
-      time = el("time");
-    const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
-    let current,
-      imgs = [],
-      loop,
-      version = 0;
-    function paint() {
-      const f = +time.value,
-        im = imgs[f];
-      if (!im?.naturalWidth) return;
-      const [, frame, right, up, forward, px, py] = current.track[f];
-      const z = el("zoom").checked ? 2 : 1;
-      ctx.drawImage(
-        im,
-        640 - 640 / z,
-        360 - 360 / z,
-        1280 / z,
-        720 / z,
-        0,
-        0,
-        1280,
-        720,
-      );
-      const path = current.track.slice(+time.min, f + 1).map((x) => {
-        const dir = x[4],
-          depth = dot(forward, dir);
-        return [
-          640 + (640 * z * px * dot(right, dir)) / depth,
-          360 - (360 * z * py * dot(up, dir)) / depth,
-        ];
-      });
-      ctx.lineJoin = "round";
-      ctx.lineCap = "round";
-      if (el("trail").checked) {
-        ctx.beginPath();
-        for (const xy of path) ctx.lineTo(...xy);
-        ctx.strokeStyle = "#061d2aab";
-        ctx.lineWidth = 6;
-        ctx.stroke();
-        ctx.strokeStyle = "#3cf7fb";
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        path.slice(0, -1).forEach(([x, y], i) => {
-          ctx.beginPath();
-          ctx.arc(x, y, i ? 3 : 6, 0, Math.PI * 2);
-          ctx.fillStyle = i ? "#fff" : "#ffdc54";
-          ctx.fill();
-          ctx.strokeStyle = "#0a212a";
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-        });
-      }
-      ctx.beginPath();
-      for (const [x, y] of [
-        [1, 0],
-        [-1, 0],
-        [0, -1],
-        [0, 1],
-      ]) {
-        ctx.moveTo(640 + x * 4, 360 + y * 4);
-        ctx.lineTo(640 + x * 12, 360 + y * 12);
-      }
-      ctx.strokeStyle = "#0d1519";
-      ctx.lineWidth = 6;
-      ctx.stroke();
-      ctx.strokeStyle = "#c7ff4d";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      el("timeTag").textContent = (f - 16) * 31.25 + " ms";
-      el("frameTag").textContent =
-        "R" +
-        (1 + current.round) +
-        "  ·  " +
-        current.player +
-        "  /  tick " +
-        current.track[f][0];
-    }
+    const $ = (s) => document.querySelector(s),
+      time = $("#time"),
+      clips = "__CLIP_DATA__",
+      pilot = new Set("__PILOT_IDS__"),
+      payload = "__TRAJECTORY_DATA__";
+    const sides = [],
+      num = (n) => n.toLocaleString("en-US"),
+      round = (n) => +n.toFixed(2),
+      dot = (a, b) => a.reduce((v, x, i) => v + x * b[i], 0);
+    let animation = 0,
+      span = 500,
+      cap = 150;
     function pause() {
-      clearTimeout(loop);
-      loop = null;
-      el("go").textContent = "重播";
+      cancelAnimationFrame(animation);
+      animation = 0;
+      $("#play").textContent = "重播";
     }
-    function start() {
-      if (loop) return pause();
-      if (+time.value === 16) time.value = time.min;
-      el("go").textContent = "暫停";
+    function reset() {
+      pause();
+      const active = sides.flatMap((s) => (s.r ? [s.r] : []));
+      span = Math.max(125, ...active.map((x) => x.ms));
+      cap =
+        Math.ceil(
+          Math.max(
+            25,
+            ...active.map((x) => x.path.reduce((m, p) => Math.max(m, p[3]), 0)),
+          ) / 25,
+        ) * 25;
+      time.min = -span;
+      time.step = 1000 / Math.max(64, ...active.map((x) => x.rate));
+      time.value = 0;
       paint();
-      function step() {
-        time.value = +time.value + 1;
-        paint();
-        if (+time.value === 16) return pause();
-        loop = setTimeout(step, 31.25 * +el("pace").value);
+    }
+    function paint() {
+      const t = +time.value;
+      $("output").textContent = round(t) + " ms";
+      for (const s of sides) {
+        const { r, c, plot, media, color } = s;
+        c.clearRect(0, 0, 1280, 720);
+        const W = plot.clientWidth,
+          H = plot.clientHeight,
+          dpr = devicePixelRatio;
+        plot.width = W * dpr;
+        plot.height = H * dpr;
+        if (!r) continue;
+        const ctx = plot.getContext("2d");
+        ctx.scale(dpr, dpr);
+        const X = (ms) => 14 + (W - 28) * (1 + ms / span),
+          Y = (v) => H - 27 - ((H - 43) * v) / cap;
+        ctx.font = "11px system-ui";
+        ctx.fillStyle = "#96acb8";
+        ctx.fillText(round(-span) + " ms", 14, H - 8);
+        ctx.fillText("0 ms", W - 42, H - 8);
+        for (let v of [0, cap / 2, cap]) {
+          ctx.fillRect(14, Y(v), W - 28, 0.35);
+        }
+        ctx.fillText(cap + "°/s", 14, 11);
+        const path = r.path;
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = color;
+        ctx.beginPath();
+        for (const [ms, , , speed] of path) ctx.lineTo(X(ms), Y(speed));
+        ctx.stroke();
+        ctx.fillStyle = "#d3f68a";
+        ctx.fillRect(X(t), 8, 1, H - 32);
+        const i = path.findLastIndex((p) => p[0] <= t),
+          point = path[Math.max(0, i)];
+        s.read.textContent = i < 0 ? "等待起步" : Math.round(point[3]) + "°/s";
+        if (i >= 0) {
+          ctx.beginPath();
+          ctx.arc(X(point[0]), Y(point[3]), 3, 0, 7);
+          ctx.fill();
+        }
+        const z = $("#zoom").checked ? 2 : 1;
+        let project;
+        if (media) {
+          const k = Math.max(
+            0,
+            media.track.findLastIndex((a) => a[0] <= r.tick + t * 0.064),
+          );
+          const [, frame, right, up, front, px, py] = media.track[k];
+          c.drawImage(
+            media.images[k],
+            640 * (1 - z),
+            360 * (1 - z),
+            1280 * z,
+            720 * z,
+          );
+          project = ([, y, p]) => {
+            y *= Math.PI / 180;
+            p *= Math.PI / 180;
+            let dir = [
+                Math.cos(y) * Math.cos(p),
+                Math.sin(y) * Math.cos(p),
+                -Math.sin(p),
+              ],
+              d = dot(dir, front);
+            return d > 0.01
+              ? [
+                  640 + (640 * z * px * dot(dir, right)) / d,
+                  360 - (360 * z * py * dot(dir, up)) / d,
+                ]
+              : null;
+          };
+        } else {
+          const [, y, p] = path.at(-1),
+            xy = path.map(([, a, b]) => [
+              (((y - a + 540) % 360) - 180) * Math.cos((p * Math.PI) / 180),
+              b - p,
+            ]);
+          const axis = (j) => xy.map((v) => v[j]),
+            min = (j) => Math.min(...axis(j)),
+            max = (j) => Math.max(...axis(j)),
+            scale = Math.min(1000 / (max(0) - min(0)), 440 / (max(1) - min(1)));
+          project = (q) =>
+            xy[path.indexOf(q)].map(
+              (v, j) => (j ? 360 : 640) + (v - (max(j) + min(j)) / 2) * scale,
+            );
+        }
+        if (!$("#trail").checked || i < 0) continue;
+        const pts = path.slice(0, i + 1).map(project);
+        c.lineJoin = c.lineCap = "round";
+        c.beginPath();
+        for (const q of pts) {
+          if (q) c.lineTo(...q);
+        }
+        c.lineWidth = 11;
+        c.strokeStyle = "#07161daa";
+        c.stroke();
+        c.lineWidth = 6;
+        c.strokeStyle = color;
+        c.stroke();
+        for (const [j, q] of pts.entries()) {
+          if (!q) continue;
+          c.beginPath();
+          c.arc(...q, j === i ? 10 : j === 0 ? 8 : 3, 0, 7);
+          c.fillStyle = j === i ? "white" : j === 0 ? "#ffde77" : color;
+          c.fill();
+          if (j === 0 || j === i) {
+            c.strokeStyle = "#07161d";
+            c.lineWidth = 2;
+            c.stroke();
+          }
+        }
       }
-      loop = setTimeout(step, 31.25 * +el("pace").value);
     }
-    async function choose(i) {
-      pause();
-      const token = ++version;
-      current = clips[i];
-      time.min = current.start;
-      time.value = 16;
-      Array.from(el("clips").children).forEach((b, j) =>
-        b.setAttribute("aria-pressed", i === j),
-      );
-      imgs = current.frames.map((url) => {
-        let img = new Image();
-        img.src = url;
-        return img;
-      });
-      el("go").disabled = true;
-      await Promise.all(imgs.slice(+time.min).map((x) => x.decode()));
-      if (token !== version) return;
-      el("go").disabled = false;
-      paint();
-    }
-    clips.forEach((c, i) => {
-      const button = document.createElement("button"),
-        img = document.createElement("img");
-      img.src = c.frames[16];
-      img.alt = "";
-      const item = rows.find(
-        (r) => r.id === "0312516b8d" && r.tick === c.tick && r.contact,
-      );
-      c.start = 16 - Math.round(item.ms / 31.25);
-      c.round = item.round;
-      c.player = item.player;
-      button.append(img);
-      let label = document.createElement("span");
-      label.innerHTML =
-        item.distance.toFixed(1) +
-        "° <small>" +
-        Math.round(item.ms) +
-        " ms</small>";
-      button.append(label);
-      button.onclick = () => choose(i);
-      button.title = "第 " + (1 + item.round) + " 回合 · " + item.player;
-      el("clips").append(button);
-    });
-    el("go").onclick = start;
-    time.oninput = () => {
-      pause();
-      paint();
-    };
-    for (const [id, n] of [
-      ["prev", -1],
-      ["next", 1],
-    ])
-      el(id).onclick = () => {
+
+    async function init() {
+      const stream = new Blob([
+        Uint8Array.from(atob(payload), (v) => v.charCodeAt(0)),
+      ])
+        .stream()
+        .pipeThrough(new DecompressionStream("gzip"));
+      const rows = await new Response(stream).json(),
+        maps = [...new Set(rows.map((r) => r.map))].sort();
+      $("#loading").remove();
+      $("#total").textContent =
+        num(rows.length) + " 段　·　64 / 128 Hz　·　0 ms 開火";
+      const embedded = (r) =>
+        r.id === "0312516b8d" &&
+        r.contact &&
+        clips.find((c) => c.tick === r.tick);
+      for (let side of ["A", "B"]) {
+        const el = $("template").content.firstElementChild.cloneNode(true);
+        $(".pair").append(el);
+        const get = (q) => el.querySelector(q),
+          src = get(".source"),
+          pick = get(".pick"),
+          [map, angle, hit, search] = el.querySelectorAll(".filters>*"),
+          tag = get(".stage div");
+        const s = {
+          c: get("canvas").getContext("2d"),
+          plot: get(".plot"),
+          read: get(".read"),
+          color: getComputedStyle(el).getPropertyValue("--ink").trim(),
+        };
+        sides.push(s);
+        get("b").textContent = side;
+        for (let name of maps) map.add(new Option(name, name));
+        let list = [],
+          index = 0;
+        function choose(n) {
+          index = (n + list.length) % list.length || 0;
+          const r = (s.r = list[index]);
+          s.media = null;
+          s.read.textContent = "";
+          get(".data").textContent = "";
+          tag.textContent = "";
+          pick.replaceChildren();
+          get(".count").textContent = list.length
+            ? num(index + 1) + " / " + num(list.length)
+            : "0 段";
+          if (!r) {
+            tag.textContent = "試試其他條件";
+            reset();
+            return;
+          }
+          for (
+            let j = Math.max(0, index - 100);
+            j < Math.min(index + 101, list.length);
+            j++
+          ) {
+            const x = list[j];
+            pick.add(
+              new Option(
+                [x.player, x.map, x.tick, x.distance.toFixed(1) + "°"].join(
+                  " · ",
+                ),
+                j,
+              ),
+            );
+          }
+          pick.value = index;
+          pick.title =
+            r.id + " " + (r.source === "hf" ? "R" + (r.round + 1) : "");
+          get(".data").textContent = [
+            r.rate + " Hz",
+            round(r.ms) + " ms",
+            "峰速 " + Math.round(r.vmax) + "°/s",
+            r.contact ? "同刻命中" : "",
+            r.reaccel ? "再次加速" : "",
+          ]
+            .filter(Boolean)
+            .join("　");
+          reset();
+          async function show(clip) {
+            if (s.r !== r) return;
+            tag.textContent = "載入中…";
+            try {
+              if (!clip) {
+                let res = await fetch(
+                  "/clip/" + [r.id, r.round, r.player, r.tick].join("/"),
+                  { headers: { "X-Study": "pov" } },
+                );
+                if (!res.ok) throw Error();
+                clip = await res.json();
+              }
+              const images = await Promise.all(
+                clip.frames.map(async (f) => {
+                  const im = new Image();
+                  im.src = f;
+                  await im.decode();
+                  return im;
+                }),
+              );
+              if (s.r === r) {
+                s.media = { track: clip.track, images };
+                tag.textContent = "";
+                paint();
+              }
+            } catch {
+              if (s.r === r) button("畫面讀取失敗 · 重試");
+            }
+          }
+          function button(label) {
+            const b = document.createElement("button");
+            b.textContent = label;
+            b.onclick = () => show();
+            tag.replaceChildren(b);
+          }
+          const clip = embedded(r);
+          if (clip) show(clip);
+          else if (r.source === "demo")
+            tag.textContent = "歷史 Demo · 僅視角資料";
+          else if (location.protocol === "http:" && location.port === "8732")
+            button("載入 CS2 畫面");
+          else tag.textContent = "用 python serve.py 開啟可載入畫面";
+        }
+        function filter(target) {
+          const v = src.value,
+            q = search.value.trim().toLowerCase();
+          list = rows.filter(
+            (r) =>
+              (!v ||
+                v === r.source ||
+                v === String(r.rate) ||
+                (v === "clip" && embedded(r)) ||
+                (r.source === "hf" &&
+                  ((v === "pilot" && pilot.has(r.id)) ||
+                    (v === "extra" && !pilot.has(r.id))))) &&
+              (!map.value || map.value === r.map) &&
+              (!angle.value || (r.distance >= 8 && r.distance <= 12)) &&
+              (!hit.value || r.contact) &&
+              (!q ||
+                [r.player, r.tick, r.id].join(" ").toLowerCase().includes(q)),
+          );
+          choose(Math.max(0, list.indexOf(target)));
+        }
+        s.preset = (r) => {
+          map.value = angle.value = hit.value = "";
+          src.value = r.source === "demo" ? "demo" : "clip";
+          search.value = r.source === "demo" ? r.player : "";
+          filter(r);
+        };
+        for (const f of [src, map, angle, hit, search])
+          f.oninput = () => filter();
+        pick.onchange = () => choose(+pick.value);
+        get(".back").onclick = () => choose(index - 1);
+        get(".forward").onclick = () => choose(index + 1);
+      }
+      const named = (name) =>
+        rows
+          .filter((x) => x.player.toLowerCase() === name && x.contact)
+          .sort(
+            (a, b) => Math.abs(a.distance - 10) - Math.abs(b.distance - 10),
+          );
+      const niko = named("niko"),
+        simple = named("s1mple");
+      function pair(a, b) {
+        sides[0].preset(a);
+        sides[1].preset(b);
+      }
+      $("#pros").onclick = () => pair(niko[0], simple[0]);
+      $("#same").onclick = () => pair(simple[0], simple[1]);
+      $("#dust").onclick = () =>
+        pair(
+          ...[3286, 96082].map((t) =>
+            rows.find((r) => r.tick === t && embedded(r)),
+          ),
+        );
+      $("#dust").click();
+      time.oninput = () => {
         pause();
-        time.value = +time.value + n;
         paint();
       };
-    for (const k of ["trail", "zoom"]) el(k).onchange = paint;
-    choose(0);
+      $("#prev").onclick = () => {
+        time.stepDown();
+        time.oninput();
+      };
+      $("#next").onclick = () => {
+        time.stepUp();
+        time.oninput();
+      };
+      $("#play").onclick = () => {
+        if (animation) return pause();
+        const start = performance.now(),
+          from = +time.value || -span,
+          pace = +$("#pace").value;
+        $("#play").textContent = "暫停";
+        function update(now) {
+          time.value = Math.min(0, from + (now - start) / pace);
+          paint();
+          if (+time.value < 0) animation = requestAnimationFrame(update);
+          else pause();
+        }
+        animation = requestAnimationFrame(update);
+      };
+      $("#trail").onchange = $("#zoom").onchange = paint;
+      window.onresize = paint;
+    }
+    init().catch((e) => {
+      if ($("#loading")) $("#loading").textContent = "請使用新版瀏覽器開啟";
+      throw e;
+    });
   </script>
 </html>
