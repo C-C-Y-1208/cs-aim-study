@@ -3,6 +3,7 @@ const code = require("esbuild").buildSync({
   entryPoints: ["pov-worker.js"],
   bundle: true,
   minify: true,
+  charset: "utf8",
   platform: "browser",
   write: false,
 }).outputFiles[0].contents;

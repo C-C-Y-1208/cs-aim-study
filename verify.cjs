@@ -14,6 +14,9 @@ const outputs = [
   "orientation.csv",
   "sampling.csv",
   "index.html",
+  "index.zh-CN.html",
+  "players.zh-CN.csv",
+  "data/players-32hz.zh-CN.csv",
 ];
 const hash = (f) =>
   crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex");
@@ -72,6 +75,33 @@ for (const rate of [64, 128]) {
   assert.equal(burst(mock.slice(1), 0, rate), null);
 }
 const src = fs.readFileSync("index.html", "utf8");
+const cn = fs.readFileSync("index.zh-CN.html", "utf8");
+for (const text of [
+  "zh-Hans",
+  "瞄准回放",
+  "正在下载",
+  "正在解码视频",
+  "视频加载失败",
+  "正在读取缓存",
+])
+  assert(cn.includes(text), text);
+for (const key of Object.keys(require("./zh-CN.json")))
+  assert(!cn.includes(key), key);
+for (const file of ["players", "data/players-32hz"])
+  assert.equal(
+    fs
+      .readFileSync(file + ".csv", "utf8")
+      .replaceAll("\r", "")
+      .split("\n")
+      .slice(1)
+      .join("\n"),
+    fs
+      .readFileSync(file + ".zh-CN.csv", "utf8")
+      .split("\n")
+      .slice(1)
+      .join("\n"),
+  );
+
 assert(
   !src.includes("__TRAJECTORY_DATA__") &&
     !src.includes("__CLIP_DATA__") &&

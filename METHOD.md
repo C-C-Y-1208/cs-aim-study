@@ -1,6 +1,6 @@
 # 資料與重算
 
-[回報告](README.md) · [完整結果](summary.json) · [回放清單](data/sources.json) · [歷史回放](data/legacy-sources.json)
+[简体中文](METHOD.zh-CN.md) · [回報告](README.md) · [完整結果](summary.json) · [回放清單](data/sources.json) · [歷史回放](data/legacy-sources.json)
 
 ## 兩批比賽
 
@@ -11,13 +11,13 @@
 
 每份是一張地圖的回放，一個系列賽可含多份。兩批的 331 個檔案雜湊都相異。同場比賽的不同版本仍有可能重複。
 
-**匿名 CS2**取自 Anirudhh Ramesh 的 [CounterStrike-Dataset 固定版本](https://huggingface.co/datasets/ArnieRamesh/CounterStrike-Dataset/tree/2118d56506e5382ca70604e3771ad183bb7ed35a)（[論文](https://arxiv.org/abs/2612.01376)）。納入 1K 匿名 CS2回放，共 6,508 回合。來源索引缺少可驗證的賽事日期，樣本範圍以清單為準，年份待考。玩家欄位為場內編號。318 份的 `hltv_url` 欄位皆為空，與具名 Demo 的 SHA-256 也各異。
+**匿名 CS2**取自 Anirudhh Ramesh 的 [CounterStrike-Dataset 固定版本](https://huggingface.co/datasets/ArnieRamesh/CounterStrike-Dataset/tree/2118d56506e5382ca70604e3771ad183bb7ed35a)（[論文](https://arxiv.org/abs/2612.01376)）。納入 1K 子集的全部 318 份回放，共 6,508 回合。來源索引缺少可驗證的賽事日期，樣本範圍以清單為準，年份待考。玩家欄位為場內編號。318 份的 `hltv_url` 欄位皆為空，與具名 Demo 的 SHA-256 也各異。
 
 **具名 Demo**來自 [Valve Major 回放存檔](https://github.com/saiko-tech/valve-csgo-event-demos) 和 [CS2 POV Archive](https://huggingface.co/datasets/cs2povarchive/cs2-demos)，按選手和場次挑選。兩份 64 Hz 有 286 段，四份 128 Hz 有 912 段。另兩份 16 Hz、五份 32 Hz 僅保留原始資料。舊年份的角度刻度較粗，兩批分開列出。
 
 ## 從事件找到動作
 
-1. 新樣本有 964,257 筆遊戲開火類事件。限回合凍結結束後至回合結束前，保留遊戲事件類別 ID 1–40、60、61、63、64。距凍結結束和同人上一次觸發都至少 34 ticks（531.25 毫秒），留下 147,490 筆。
+1. 匿名 CS2 樣本有 964,257 筆遊戲開火類事件。限回合凍結結束後至回合結束前，保留遊戲事件類別 ID 1–40、60、61、63、64。距凍結結束和同人上一次觸發都至少 34 ticks（531.25 毫秒），留下 147,490 筆。
 2. 取每位玩家事件當下及之前 34 個 tick，要求 35 筆齊全、存活、角度有效，餘 147,184 筆。對方受傷或死亡的紀錄若在同一 tick 指向這名玩家，標為「同刻命中」，共 31,518 筆。時間重合只是線索，其他事件也可能命中。歷史回放沿用原解析器的事件名稱過濾、隊別和時間檢查，細節見 [historical.cjs](historical.cjs)。
 3. **預瞄問題**用上一步的全部片段。分別從前 16 和前 8 個 tick 量到開火當下的視角差，包含幾乎靜止的動作。同刻命中組中，前 250 ms 有 21,514/31,518 處於 4° 內，其餘事件為 74,636/115,666。這個差距也會受移動、可見性與場景影響。要測預瞄本身，還需要對手首次可見時間和當時位置。
 4. **動作分析**另從完整片段向前取 500 ms，沿用原始 64／128 Hz，逐筆滑動計算（每 15.625／7.8125 ms 更新一次）。每個時間點取當時或之前最近的一筆，最多容許約半格的時間差。以 31.25 ms 內的轉角除以時間，在末 375 ms 尋找最大值，門檻為 30°/秒。由峰值視窗起點往前找到速度降至峰值 20% 的位置，至事件當下至少四點且達 62.5 ms。起點可早於末 375 ms。保留淨轉角 4–20° 且通過 [motion.cjs](motion.cjs) 與 [OneFlick.mts](OneFlick.mts) 路徑有效性檢查的片段。後者以終點為參考做幾何檢查，產生的落點欄位排除於比賽統計之外。
@@ -86,7 +86,7 @@ node build.cjs
 node verify.cjs
 ```
 
-只要驗證已下載的快照，直接執行第二行。它會先記錄輸出的雜湊，重建後比對，並檢查樣本數、時間斷點與角度跨界。瀏覽器直接開啟 index.html。選用的介面測試使用 playwright-core 1.56.1，設定 BROWSER 為 Chromium 系瀏覽器的完整路徑後執行 node test-viewer.cjs。連線測試用 node test-named.cjs 和 node test-stream.cjs 驗證直接下載與離線重播。網頁已內嵌解析器，修改 pov-worker.js 後可用 `npm ci`、`node bundle.cjs`、`node build.cjs` 重新打包。
+只要驗證已下載的快照，直接執行第二行。它會先記錄輸出的雜湊，重建後比對，並檢查樣本數、時間斷點與角度跨界。瀏覽器直接開啟 index.html。選用的介面測試使用 playwright-core 1.56.1，設定 BROWSER 為 Chromium 系瀏覽器的完整路徑後執行 node test-viewer.cjs。設定環境變數 STUDY_LANG=zh-CN 可測試簡體版。連線測試用 node test-named.cjs 和 node test-stream.cjs 驗證直接下載與離線重播。網頁已內嵌解析器，修改 pov-worker.js 後可用 `npm ci`、`node bundle.cjs`、`node build.cjs` 重新打包。
 
 ### 重新取得上游資料
 
@@ -125,7 +125,7 @@ node build.cjs
 | [原選手表](data/players-32hz.csv) | 32 Hz 對照，68 個名稱中 61 人有樣本。 |
 | [recordings.csv](recordings.csv) | 各場次的回合數和 8–12° 同刻命中片段數 |
 | [native64.csv](native64.csv) | 直接在 64 Hz 視角重新找出的 8–12° 同刻命中動作 |
-| [orientation.csv](orientation.csv) | 新樣本 147,184 筆事件的前 250、125 ms 角度差 |
+| [orientation.csv](orientation.csv) | 匿名樣本 147,184 筆事件的前 250、125 ms 角度差 |
 | [segments.csv](segments.csv) | 逐段來源、取樣頻率、場次、地圖、玩家、回合、tick、同刻命中、轉角、路徑長度、直線率、毫秒、峰速、再次加速 |
 | [sampling.csv](sampling.csv) | 593 次原始判定與各頻率八種偏移結果，1 代表落在目標內 |
 | [summary.json](summary.json) | 地圖分組、角度分組、中位數、四分位數、重抽與敏感度結果 |

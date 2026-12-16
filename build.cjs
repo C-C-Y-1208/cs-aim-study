@@ -381,26 +381,44 @@ csv(
       file,
   })),
 );
-out(
-  "index.html",
-  fs
-    .readFileSync("viewer.html", "utf8")
-    .replace('"__POV_WORKER__"', () =>
-      JSON.stringify(
-        fs.readFileSync("pov-worker.bundle.js", "utf8"),
-      ).replaceAll("<", "\\u003c"),
-    )
-    .replace('"__CLIP_DATA__"', () => JSON.stringify(clips))
-    .replace('"__TRAJECTORY_DATA__"', () =>
-      JSON.stringify(
-        z
-          .gzipSync(
-            JSON.stringify([
-              ...videoRows,
-              ...rows.map(({ lo, hi, early, coarse, ...r }) => r),
-            ]),
-          )
-          .toString("base64"),
-      ),
+
+const cn = require("./zh-CN.json");
+const translate = (text) =>
+  text.replace(/[\u3400-\u9fff]+/g, (k) => cn[k] ?? k);
+for (const name of ["players.csv", "data/players-32hz.csv"]) {
+  const [header, ...body] = fs.readFileSync(name, "utf8").split("\n");
+  out(
+    name.replace(".csv", ".zh-CN.csv"),
+    [translate(header), ...body].join("\n"),
+  );
+}
+const template = fs
+  .readFileSync("viewer.html", "utf8")
+  .replace('"__POV_WORKER__"', () =>
+    JSON.stringify(fs.readFileSync("pov-worker.bundle.js", "utf8")).replaceAll(
+      "<",
+      "\\u003c",
     ),
+  );
+const clipData = JSON.stringify(clips);
+const trajectories = JSON.stringify(
+  z
+    .gzipSync(
+      JSON.stringify([
+        ...videoRows,
+        ...rows.map(({ lo, hi, early, coarse, ...r }) => r),
+      ]),
+    )
+    .toString("base64"),
 );
+for (const [file, html] of [
+  ["index.html", template],
+  ["index.zh-CN.html", translate(template).replace("zh-Hant", "zh-Hans")],
+]) {
+  out(
+    file,
+    html
+      .replace('"__CLIP_DATA__"', () => clipData)
+      .replace('"__TRAJECTORY_DATA__"', () => trajectories),
+  );
+}

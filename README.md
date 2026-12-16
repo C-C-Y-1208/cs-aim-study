@@ -1,6 +1,6 @@
 # CS 職業賽的瞄準速度與預瞄
 
-[選手統計數據](players.csv)　·　[下載軌跡比較工具](https://github.com/C-C-Y-1208/cs-aim-study/raw/refs/heads/main/index.html)　·　[研究方法](METHOD.md)　·　[逐段數據](segments.csv)　·　[原始資料](data/)　·　[重算](METHOD.md#重算)
+[简体中文](README.zh-CN.md)　·　[選手統計數據](players.csv)　·　[下載互動回放](https://github.com/C-C-Y-1208/cs-aim-study/raw/refs/heads/main/index.html)　·　[研究方法](METHOD.md)　·　[逐段數據](segments.csv)　·　[原始資料](data/)　·　[重算](METHOD.md#重算)
 
 ![s1mple 和 NiKo 的第一人稱影片及速度曲線](preview.png)
 

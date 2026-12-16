@@ -1,3 +1,4 @@
+const simplified = process.env.STUDY_LANG === "zh-CN";
 const { chromium } = require("playwright-core");
 const assert = require("node:assert/strict");
 (async () => {
@@ -16,7 +17,9 @@ const assert = require("node:assert/strict");
     });
     await page.goto(
       process.env.STUDY_URL ||
-        require("node:url").pathToFileURL(__dirname + "/index.html").href,
+        require("node:url").pathToFileURL(
+          __dirname + (simplified ? "/index.zh-CN.html" : "/index.html"),
+        ).href,
     );
     const ready = () =>
       page.waitForFunction(
@@ -26,6 +29,10 @@ const assert = require("node:assert/strict");
           sides.every((s) => !!s.media),
       );
     await ready();
+    assert.equal(
+      await page.title(),
+      simplified ? "CS ／ 瞄准回放" : "CS ／ 瞄準回放",
+    );
     for (const width of [1240, 390]) {
       await page.setViewportSize({ width, height: 860 });
       assert(

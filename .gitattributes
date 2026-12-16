@@ -2,5 +2,5 @@
 *.gz binary
 *.jpg binary
 *.png binary
-index.html -diff linguist-generated=true
+index*.html -diff linguist-generated=true
 *.csv linguist-generated=true

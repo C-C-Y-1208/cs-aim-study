@@ -1,3 +1,4 @@
+const simplified = process.env.STUDY_LANG === "zh-CN";
 const { chromium } = require("playwright-core"),
   assert = require("node:assert/strict");
 (async () => {
@@ -11,7 +12,7 @@ const { chromium } = require("playwright-core"),
     page.on("console", (m) => console.log(m.text().slice(0, 120)));
     page.on("pageerror", (e) => console.log(e.message));
     const url = require("node:url").pathToFileURL(
-      __dirname + "/index.html",
+      __dirname + (simplified ? "/index.zh-CN.html" : "/index.html"),
     ).href;
     for (const offline of [false, true]) {
       await context.setOffline(offline);
@@ -19,11 +20,13 @@ const { chromium } = require("playwright-core"),
       const first = page.locator("article").first();
       await first.locator(".pick").selectOption("1");
       await page.waitForFunction(
-        () =>
+        (simplified) =>
           sides[0].r.tick === 104338 &&
           (sides[0].media ||
-            document.querySelector(".stage div").textContent.includes("重試")),
-        null,
+            document
+              .querySelector(".stage div")
+              .textContent.includes(simplified ? "重试" : "重試")),
+        simplified,
         { timeout: 155000 },
       );
       const result = await page.evaluate(() => [
