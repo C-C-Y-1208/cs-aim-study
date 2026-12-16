@@ -20,7 +20,10 @@ const assert = require("node:assert/strict");
     );
     const ready = () =>
       page.waitForFunction(
-        () => document.querySelectorAll(".stage div:empty").length === 2,
+        () =>
+          typeof sides !== "undefined" &&
+          sides.length === 2 &&
+          sides.every((s) => !!s.media),
       );
     await ready();
     for (const width of [1240, 390]) {
@@ -65,10 +68,9 @@ const assert = require("node:assert/strict");
     assert.match(await first.locator(".count").innerText(), /1 \/ 1/);
     await ready();
     await first.locator("input").fill("P5 2930 0312516b8d");
-    if (process.env.STUDY_URL) {
-      await first.locator(".stage button").click();
-      await ready();
-    } else assert.match(await first.locator(".stage div").innerText(),/serve.py/);
+    await first.locator(".stage button").waitFor();
+    await first.locator(".source").selectOption("player:NiKo");
+    assert.match(await first.locator(".stage div").innerText(), /Demo/);
     assert.deepEqual(errors, []);
     console.log(
       "OK: A/B viewer, 15 POVs, timeline, filtering, mobile",

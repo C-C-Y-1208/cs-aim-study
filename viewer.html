@@ -400,10 +400,32 @@
         const z = $("#zoom").checked ? 2 : 1;
         let project;
         if (media) {
-          const k = Math.max(
+          let k = Math.max(
             0,
             media.track.findLastIndex((a) => a[0] <= r.tick + t * 0.064),
           );
+          const current = k;
+          const aligned = (j) => {
+            const [tick, , , , dir] = media.track[j];
+            const sample = path.find((q) => q[0] === (tick - r.tick) * 15.625);
+            if (!sample) return true;
+            const y = (sample[1] * Math.PI) / 180,
+              p = (sample[2] * Math.PI) / 180;
+            return (
+              dot(dir, [
+                Math.cos(y) * Math.cos(p),
+                Math.sin(y) * Math.cos(p),
+                -Math.sin(p),
+              ]) >= Math.cos(Math.PI / 18)
+            );
+          };
+          if (k > 0 && !aligned(k) && aligned(k - 1)) k--;
+          s.tag.textContent =
+            k !== current
+              ? "鏡頭跳轉 · 畫面提前 " +
+                round(t + (r.tick - media.track[k][0]) * 15.625) +
+                " ms"
+              : "";
           const [, frame, right, up, front, px, py] = media.track[k];
           c.drawImage(
             media.images[k],
@@ -471,6 +493,77 @@
       }
     }
 
+    const workerURL = URL.createObjectURL(
+      new Blob(["__POV_WORKER__"], { type: "text/javascript" }),
+    );
+    function fetchPOV(r, signal, progress) {
+      return new Promise((resolve, reject) => {
+        const worker = new Worker(workerURL);
+        const done = (fn, x) => {
+          worker.terminate();
+          fn(x);
+        };
+        signal.addEventListener("abort", () => done(reject, signal.reason), {
+          once: true,
+        });
+        worker.onerror = (e) => done(reject, new Error(e.message));
+        worker.onmessage = ({ data }) => {
+          if (data.text) progress(data.text);
+          else if (data.error) done(reject, new Error(data.error));
+          else done(resolve, data);
+        };
+        worker.postMessage(r);
+      });
+    }
+    async function decode({ video, track }, signal) {
+      const el = document.createElement("video"),
+        url = URL.createObjectURL(new Blob([video], { type: "video/mp4" }));
+      el.muted = true;
+      el.playsInline = true;
+      el.preload = "auto";
+      const wait = (event) =>
+        new Promise((resolve, reject) => {
+          signal.throwIfAborted();
+          const timer = setTimeout(
+            () => finish(reject, Error("timeout")),
+            15000,
+          );
+          function finish(fn, value) {
+            clearTimeout(timer);
+            el["on" + event] = el.onerror = null;
+            signal.removeEventListener("abort", abort);
+            fn(value);
+          }
+          const abort = () => finish(reject, signal.reason);
+          signal.addEventListener("abort", abort);
+          el["on" + event] = () => finish(resolve);
+          el.onerror = () => finish(reject, Error("H.264"));
+        });
+      const images = [];
+      try {
+        const ready = wait("loadedmetadata");
+        el.src = url;
+        await ready;
+        for (const [, idx] of track) {
+          signal.throwIfAborted();
+          const t = (idx + 0.5) / 32;
+          if (t >= el.duration) throw Error("frame index");
+          const seek = wait("seeked");
+          el.currentTime = t;
+          await seek;
+          const frame = document.createElement("canvas");
+          frame.width = el.videoWidth;
+          frame.height = el.videoHeight;
+          frame.getContext("2d").drawImage(el, 0, 0);
+          images.push(frame);
+        }
+        return { images, track };
+      } finally {
+        el.removeAttribute("src");
+        el.load();
+        URL.revokeObjectURL(url);
+      }
+    }
     async function init() {
       const stream = new Blob([
         Uint8Array.from(atob(payload), (v) => v.charCodeAt(0)),
@@ -506,6 +599,7 @@
           [map, angle, hit, search] = el.querySelectorAll(".filters>*"),
           tag = get(".stage div");
         const s = {
+          tag,
           c: get("canvas").getContext("2d"),
           plot: get(".plot"),
           read: get(".read"),
@@ -519,6 +613,8 @@
         let list = [],
           index = 0;
         function choose(n) {
+          s.cancel?.abort();
+          clearTimeout(s.delay);
           index = (n + list.length) % list.length || 0;
           const r = (s.r = list[index]);
           s.media = null;
@@ -567,12 +663,19 @@
             tag.textContent = "載入中…";
             try {
               if (!clip) {
-                let res = await fetch(
-                  "/clip/" + [r.id, r.round, r.player, r.tick].join("/"),
-                  { headers: { "X-Study": "pov" } },
-                );
-                if (!res.ok) throw Error();
-                clip = await res.json();
+                s.cancel?.abort();
+                const { signal } = (s.cancel = new AbortController());
+                const data = await fetchPOV(r, signal, (text) => {
+                  if (!signal.aborted) tag.textContent = text;
+                });
+                signal.throwIfAborted();
+                tag.textContent = "解碼畫格…";
+                const media = await decode(data, signal);
+                signal.throwIfAborted();
+                s.media = media;
+                tag.textContent = "";
+                paint();
+                return;
               }
               const images = await Promise.all(
                 clip.frames.map(async (f) => {
@@ -587,23 +690,29 @@
                 tag.textContent = "";
                 paint();
               }
-            } catch {
+            } catch (error) {
+              if (error.name === "AbortError") return;
+              console.warn(error.message);
               if (s.r === r) button("畫面讀取失敗 · 重試");
             }
           }
           function button(label) {
             const b = document.createElement("button");
             b.textContent = label;
-            b.onclick = () => show();
+            b.onclick = () => {
+              clearTimeout(s.delay);
+              show();
+            };
             tag.replaceChildren(b);
           }
           const clip = embedded(r);
           if (clip) show(clip);
           else if (r.source === "demo")
             tag.textContent = "歷史 Demo · 僅視角資料";
-          else if (location.protocol === "http:" && location.port === "8732")
+          else {
             button("載入 CS2 畫面");
-          else tag.textContent = "用 python serve.py 開啟可載入畫面";
+            s.delay = setTimeout(() => show(), 700);
+          }
         }
         function filter(target) {
           const v = src.value,

@@ -1,7 +1,10 @@
 {
   "dependencies": {
     "@laihoe/demoparser2": "^0.42.3",
-    "demofile": "^2.10.0"
+    "demofile": "^2.10.0",
+    "esbuild": "0.28.2",
+    "fzstd": "0.1.1",
+    "hyparquet": "1.35.1"
   },
   "name": "cs-aim-study",
   "private": true,

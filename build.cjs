@@ -355,6 +355,11 @@ out(
   "index.html",
   fs
     .readFileSync("viewer.html", "utf8")
+    .replace('"__POV_WORKER__"', () =>
+      JSON.stringify(
+        fs.readFileSync("pov-worker.bundle.js", "utf8"),
+      ).replaceAll("<", "\\u003c"),
+    )
     .replace('"__CLIP_DATA__"', () => JSON.stringify(clips))
     .replace('"__TRAJECTORY_DATA__"', () =>
       JSON.stringify(

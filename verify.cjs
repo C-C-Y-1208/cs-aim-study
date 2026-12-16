@@ -43,7 +43,7 @@ assert.deepEqual(
   [3, 4, 5].map((i) => players.reduce((n, p) => n + Number(p[i]), 0)),
   [1198, 342, 61],
 );
-assert.equal(players.length,38);
+assert.equal(players.length, 38);
 assert.equal(s.sampling.original, 135);
 assert.equal(
   Object.values(s.hf.maps).reduce((n, x) => n + x.n, 0),
@@ -71,7 +71,11 @@ for (const rate of [64, 128]) {
   assert.equal(burst(mock.slice(1), 0, rate), null);
 }
 const src = fs.readFileSync("index.html", "utf8");
-assert(!src.includes("__TRAJECTORY_DATA__") && !src.includes("__CLIP_DATA__"));
+assert(
+  !src.includes("__TRAJECTORY_DATA__") &&
+    !src.includes("__CLIP_DATA__") &&
+    !src.includes("__POV_WORKER__"),
+);
 assert.equal(
   src.split("data:image/jpeg;base64,").length - 1,
   102 +
